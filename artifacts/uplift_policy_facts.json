@@ -99,7 +99,32 @@
   },
   "selected_candidates": {
     "spend": "ridge",
+    "conversion": "not_uniquely_selected"
+  },
+  "evaluation_candidates": {
+    "spend": "ridge",
     "conversion": "logistic"
+  },
+  "selection_notes": {
+    "spend": {
+      "selection_metric": "validation_policy_gain_vs_no_email",
+      "best_score": 0.663888998771859,
+      "tied_winners": [
+        "ridge"
+      ],
+      "unique_winner": true,
+      "fallback_used_for_evaluation": null
+    },
+    "conversion": {
+      "selection_metric": "validation_mean_qini_normalized",
+      "best_score": 0.13154215241755754,
+      "tied_winners": [
+        "logistic",
+        "hist_gradient_boosting"
+      ],
+      "unique_winner": false,
+      "fallback_used_for_evaluation": "logistic"
+    }
   },
   "policy_assumption_interpretation": "Profit simulations assume profit = gross_margin * incremental_spend - email_cost. These assumptions are not observed in Hillstrom and are sensitivity scenarios only.",
   "primary_illustrative_case": {
@@ -127,6 +152,12 @@
       "ci_low": 0.002332638366536725,
       "ci_high": 0.010071426565001764
     }
+  },
+  "primary_policy_diagnostics": {
+    "implied_standard_error": 0.13720058981011757,
+    "approximate_mde_80_power": 0.38437914432840614,
+    "approximate_mde_90_power": 0.44473784535028227,
+    "interpretation": "Approximate minimum detectable effect for the current DR policy estimator; it does not establish that personalization opportunity is absent."
   },
   "scenario_grid": [
     {
@@ -508,10 +539,11 @@
   ],
   "method_notes": [
     "T-learners fit a separate outcome model in each randomized arm using pre-treatment features only.",
-    "Validation selects model family; final evaluation uses an untouched 20% holdout.",
+    "Validation selects model family; tied candidates are reported as not uniquely selected, with a deterministic fallback for evaluation.",
+    "Final evaluation uses an untouched 20% holdout.",
     "Policy gains versus no email use doubly robust influence-style scores with validation-estimated arm propensities.",
     "Bootstrap intervals are conditional on the selected models and are sensitivity diagnostics, not launch guarantees.",
-    "Qini endpoints can differ in sign across arms; normalized Qini is reported for descriptive model ranking only."
+    "Negative Qini values indicate that model ranking did not beat the random-targeting benchmark in that arm; they are reported as diagnostics."
   ],
-  "runtime_seconds": 11.1043
+  "runtime_seconds": 15.2059
 }

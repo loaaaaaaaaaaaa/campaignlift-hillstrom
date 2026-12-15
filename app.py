@@ -180,7 +180,7 @@ st.markdown(
     <div class="story">
       <strong>三句话读懂项目：</strong>
       ① 随机分组与实验前平衡通过，组间增量可以解释；② 邮件有效，男装邮件的平均增量最高；
-      ③ 个性化 Uplift 初版没有可靠超过全量男装邮件，因此项目选择“证据不足就不推广”，而不是硬写一个高级结论。
+      ③ 探索性 Uplift 模型没有可靠超过全量男装，因此暂不推广；该结果不代表个性化空间不存在。
     </div>
     """,
     unsafe_allow_html=True,
@@ -464,11 +464,22 @@ with tab_effects:
         )
 
 with tab_policy:
-    st.subheader("Uplift 初版：从“会买”转向“因邮件而多买”")
+    st.subheader("探索性 Uplift：从“会买”转向“因邮件而多买”")
+    selection = policy["selection_notes"]["conversion"]
+    conversion_selection_label = (
+        "未唯一选出"
+        if not selection["unique_winner"]
+        else policy["selected_candidates"]["conversion"]
+    )
+    qini_lookup = {
+        (row["arm"], row["outcome"]): row["qini_normalized"]
+        for row in policy["qini_test"]
+    }
+    mde = policy["primary_policy_diagnostics"]
     col1, col2, col3, col4 = st.columns(4)
     col1.metric("训练 / 验证 / 测试", "60% / 20% / 20%", "分层随机，固定种子 42")
-    col2.metric("消费模型", policy["selected_candidates"]["spend"], "验证集选择")
-    col3.metric("转化模型", policy["selected_candidates"]["conversion"], "Qini 选择")
+    col2.metric("消费模型", policy["selected_candidates"]["spend"], "验证集唯一胜出")
+    col3.metric("转化模型", conversion_selection_label, "两候选验证集打平")
     col4.metric("特征泄漏", "0", "只用 8 个实验前字段")
 
     scenario_df = pd.DataFrame(
@@ -561,13 +572,16 @@ with tab_policy:
             unsafe_allow_html=True,
         )
         st.markdown(
-            """
+            f"""
             #### 模型结论说明了什么？
 
-            - 模型没有把“本来就会购买的人”误当成增量客户；
-            - 验证集选模型，测试集不参与调参；
-            - 用 DR 估计评价策略，并明确成本/毛利只是情景假设；
-            - 结论没有为了好看而跨过证据门槛。
+            - 两个转化候选模型的策略增益均为 0，平均归一化 Qini 相同，因此测试评估沿用 `{policy['evaluation_candidates']['conversion']}` 作为回退。
+            - 男装消费、男装转化和女装转化的归一化 Qini 分别为
+              {qini_lookup[('Mens E-Mail', 'spend')]:.3f}、
+              {qini_lookup[('Mens E-Mail', 'conversion')]:.3f} 和
+              {qini_lookup[('Womens E-Mail', 'conversion')]:.3f}；负值表示当前排序没有优于随机基准。
+            - 当前 DR 估计的近似 80% 功效 MDE 为 ${mde['approximate_mde_80_power']:.3f}/客户，90% 功效约为 ${mde['approximate_mde_90_power']:.3f}/客户。
+            - 该结果只说明当前模型和测试样本不足以证明个性化优于静态策略，不能据此断言个性化空间不存在。
             """
         )
 

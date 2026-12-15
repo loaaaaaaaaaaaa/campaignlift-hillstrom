@@ -13,6 +13,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from scipy.stats import norm
 
 os.environ.setdefault("LOKY_MAX_CPU_COUNT", "4")
 
@@ -320,6 +321,8 @@ def main() -> int:
 
     candidate_results: dict[str, list[dict]] = {"spend": [], "conversion": []}
     selected_candidates: dict[str, str] = {}
+    evaluation_candidates: dict[str, str] = {}
+    selection_notes: dict[str, dict] = {}
     for outcome in ["spend", "conversion"]:
         validation_observed_arm = arm_indices(validation)
         validation_observed_outcome = validation[outcome].to_numpy(dtype=float)
@@ -369,24 +372,38 @@ def main() -> int:
                     ),
                 }
             )
-        if outcome == "spend":
-            # Spend is the economic objective used by the policy simulations.
-            selected_candidates[outcome] = max(
-                candidate_results[outcome],
-                key=lambda row: row["validation_policy_gain_vs_no_email"],
-            )["candidate"]
+        score_key = (
+            "validation_policy_gain_vs_no_email"
+            if outcome == "spend"
+            else "validation_mean_qini_normalized"
+        )
+        best_score = max(row[score_key] for row in candidate_results[outcome])
+        winners = [
+            row["candidate"]
+            for row in candidate_results[outcome]
+            if math.isclose(row[score_key], best_score, rel_tol=0, abs_tol=1e-12)
+        ]
+        selection_notes[outcome] = {
+            "selection_metric": score_key,
+            "best_score": float(best_score),
+            "tied_winners": winners,
+            "unique_winner": len(winners) == 1,
+            "fallback_used_for_evaluation": (
+                winners[0] if len(winners) > 1 else None
+            ),
+        }
+        if len(winners) == 1:
+            selected_candidates[outcome] = winners[0]
+            evaluation_candidates[outcome] = winners[0]
         else:
-            # Conversion models are selected by arm-vs-control ranking quality,
-            # not by a send-all/no-send policy because this simulation optimizes spend.
-            selected_candidates[outcome] = max(
-                candidate_results[outcome],
-                key=lambda row: row["validation_mean_qini_normalized"],
-            )["candidate"]
+            selected_candidates[outcome] = "not_uniquely_selected"
+            evaluation_candidates[outcome] = winners[0]
 
-    # Refit the validation-selected candidates on train + validation; test is untouched.
+    # Refit the selected candidate, or the deterministic fallback after a tie,
+    # on train + validation; the test set is untouched.
     trainval = pd.concat([train, validation], ignore_index=True)
     final_models = {
-        outcome: fit_t_learner(trainval, outcome, selected_candidates[outcome])
+        outcome: fit_t_learner(trainval, outcome, evaluation_candidates[outcome])
         for outcome in ["spend", "conversion"]
     }
     test_spend_predictions = predict_potential_outcomes(final_models["spend"], test)
@@ -468,6 +485,23 @@ def main() -> int:
         if math.isclose(row["gross_margin"], primary_case["gross_margin"])
         and math.isclose(row["email_cost"], primary_case["email_cost"])
     )
+    primary_profit_ci = primary_scenario["incremental_profit_per_customer"]
+    implied_se = (
+        primary_profit_ci["ci_high"] - primary_profit_ci["ci_low"]
+    ) / (2 * norm.ppf(0.975))
+    primary_policy_diagnostics = {
+        "implied_standard_error": float(implied_se),
+        "approximate_mde_80_power": float(
+            (norm.ppf(0.975) + norm.ppf(0.80)) * implied_se
+        ),
+        "approximate_mde_90_power": float(
+            (norm.ppf(0.975) + norm.ppf(0.90)) * implied_se
+        ),
+        "interpretation": (
+            "Approximate minimum detectable effect for the current DR policy estimator; "
+            "it does not establish that personalization opportunity is absent."
+        ),
+    }
 
     # Static policies use the randomized test-arm means, which are unbiased.
     static_policies: list[dict] = []
@@ -541,20 +575,24 @@ def main() -> int:
         },
         "candidate_results": candidate_results,
         "selected_candidates": selected_candidates,
+        "evaluation_candidates": evaluation_candidates,
+        "selection_notes": selection_notes,
         "policy_assumption_interpretation": (
             "Profit simulations assume profit = gross_margin * incremental_spend - email_cost. "
             "These assumptions are not observed in Hillstrom and are sensitivity scenarios only."
         ),
         "primary_illustrative_case": primary_scenario,
+        "primary_policy_diagnostics": primary_policy_diagnostics,
         "scenario_grid": scenario_results,
         "static_policies_primary_case": static_policies,
         "qini_test": qini_results,
         "method_notes": [
             "T-learners fit a separate outcome model in each randomized arm using pre-treatment features only.",
-            "Validation selects model family; final evaluation uses an untouched 20% holdout.",
+            "Validation selects model family; tied candidates are reported as not uniquely selected, with a deterministic fallback for evaluation.",
+            "Final evaluation uses an untouched 20% holdout.",
             "Policy gains versus no email use doubly robust influence-style scores with validation-estimated arm propensities.",
             "Bootstrap intervals are conditional on the selected models and are sensitivity diagnostics, not launch guarantees.",
-            "Qini endpoints can differ in sign across arms; normalized Qini is reported for descriptive model ranking only.",
+            "Negative Qini values indicate that model ranking did not beat the random-targeting benchmark in that arm; they are reported as diagnostics.",
         ],
         "runtime_seconds": round(time.perf_counter() - started, 4),
     }
@@ -564,7 +602,10 @@ def main() -> int:
         encoding="utf-8",
     )
 
-    print(f"Selected candidates: {selected_candidates}")
+    print(
+        f"Selected candidates: {selected_candidates}; "
+        f"evaluation candidates: {evaluation_candidates}"
+    )
     print(
         "Primary scenario: "
         f"margin={primary_case['gross_margin']:.0%}, cost=${primary_case['email_cost']:.2f}"

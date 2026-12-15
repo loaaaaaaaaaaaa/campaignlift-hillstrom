@@ -164,6 +164,67 @@
       "significant_fwer_0_05": true
     }
   },
+  "post_hoc_diagnostics": {
+    "purpose": "Post-hoc explanation of the already-frozen spend metric; does not change the primary outcomes.",
+    "spend_decomposition_vs_control": [
+      {
+        "arm": "Mens E-Mail",
+        "total_spend_per_customer_difference": 0.7698271558945368,
+        "conversion_volume_contribution": 0.7757891502210372,
+        "aov_contribution": -0.00596199432650062,
+        "conversion_volume_share": 1.007744588224577,
+        "aov_share": -0.007744588224577244,
+        "reconciles": true
+      },
+      {
+        "arm": "Womens E-Mail",
+        "total_spend_per_customer_difference": 0.4244122159365967,
+        "conversion_volume_contribution": 0.3546689714192821,
+        "aov_contribution": 0.06974324451731452,
+        "conversion_volume_share": 0.8356709776522229,
+        "aov_share": 0.1643290223477769,
+        "reconciles": true
+      }
+    ],
+    "aov_differences": [
+      {
+        "treatment_arm": "Mens E-Mail",
+        "comparator_arm": "No E-Mail",
+        "aov_treatment": 113.52692883895132,
+        "aov_comparator": 114.00270491803279,
+        "difference": -0.47577607908147,
+        "ci_low": -23.349465624424372,
+        "ci_high": 21.454243338245206,
+        "welch_p_value": 0.9672146049753355,
+        "treatment_converter_count": 267,
+        "comparator_converter_count": 122
+      },
+      {
+        "treatment_arm": "Womens E-Mail",
+        "comparator_arm": "No E-Mail",
+        "aov_treatment": 121.8947619047619,
+        "aov_comparator": 114.00270491803279,
+        "difference": 7.892056986729116,
+        "ci_low": -16.072112596495792,
+        "ci_high": 30.775158534998702,
+        "welch_p_value": 0.5145219400302328,
+        "treatment_converter_count": 189,
+        "comparator_converter_count": 122
+      },
+      {
+        "treatment_arm": "Mens E-Mail",
+        "comparator_arm": "Womens E-Mail",
+        "aov_treatment": 113.52692883895132,
+        "aov_comparator": 121.8947619047619,
+        "difference": -8.367833065810586,
+        "ci_low": -28.48937789073181,
+        "ci_high": 11.566113786338493,
+        "welch_p_value": 0.4166184454251397,
+        "treatment_converter_count": 267,
+        "comparator_converter_count": 189
+      }
+    ]
+  },
   "experiment_validity": {
     "srm": {
       "expected_equal_share": 0.3333333333333333,
@@ -541,7 +602,8 @@
     "The visit family contains three Holm-adjusted contrasts: two email-vs-control and Mens vs Womens.",
     "Spend confidence intervals use 5,000 stratified percentile bootstrap resamples with seed 42.",
     "Spend p-values use Welch two-sample t-tests; this does not assume equal variances.",
-    "AOV among converters is diagnostic and receives no significance claim."
+    "AOV among converters is diagnostic and receives no significance claim.",
+    "Spend decomposition and AOV comparisons are post-hoc diagnostics; the frozen primary outcomes are unchanged."
   ],
-  "runtime_seconds": 4.6506
+  "runtime_seconds": 6.3756
 }

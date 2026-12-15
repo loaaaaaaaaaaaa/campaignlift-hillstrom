@@ -1,6 +1,15 @@
 const navToggle = document.querySelector(".nav-toggle");
 const navLinks = document.querySelector("#navLinks");
 const navAnchors = [...document.querySelectorAll(".nav-links a")];
+const main = document.querySelector("main");
+
+if (main) {
+  const visualOrder = ["#evidence", "#ai-workflow", "#process", "#audit"];
+  visualOrder.forEach((selector) => {
+    const section = main.querySelector(selector);
+    if (section) main.appendChild(section);
+  });
+}
 
 if (navToggle && navLinks) {
   navToggle.addEventListener("click", () => {

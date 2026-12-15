@@ -84,6 +84,29 @@ def stratified_spend_bootstrap(
     return boot_means
 
 
+def converter_aov_bootstrap(
+    df: pd.DataFrame,
+    replicates: int = 5000,
+    seed: int = 142,
+    chunk_size: int = 250,
+) -> dict[str, np.ndarray]:
+    rng = np.random.default_rng(seed)
+    boot_means: dict[str, np.ndarray] = {}
+    converter_spend = df.loc[df["conversion"] == 1]
+    for arm in ARM_ORDER:
+        values = converter_spend.loc[
+            converter_spend[TREATMENT_COLUMN] == arm, "spend"
+        ].to_numpy(dtype=np.float64)
+        n = len(values)
+        means = np.empty(replicates, dtype=np.float64)
+        for start in range(0, replicates, chunk_size):
+            end = min(start + chunk_size, replicates)
+            indices = rng.integers(0, n, size=(end - start, n))
+            means[start:end] = values[indices].mean(axis=1)
+        boot_means[arm] = means
+    return boot_means
+
+
 def explain_smd(smd: float) -> str:
     absolute = abs(smd)
     if absolute < 0.05:
@@ -200,6 +223,10 @@ def main() -> int:
         df,
         replicates=int(registry["global_rules"]["bootstrap"]["replicates"]),
         seed=int(registry["global_rules"]["bootstrap"]["seed"]),
+    )
+    aov_bootstrap_means = converter_aov_bootstrap(
+        df,
+        replicates=int(registry["global_rules"]["bootstrap"]["replicates"]),
     )
 
     contrasts: list[dict] = []
@@ -371,6 +398,93 @@ def main() -> int:
     if not reconciliation["count_reconciled"] or not reconciliation["spend_reconciled"]:
         raise AssertionError(f"Reconciliation failed: {reconciliation}")
 
+    def aov_difference(treatment_arm: str, comparator_arm: str) -> dict:
+        treatment_values = df.loc[
+            (df[TREATMENT_COLUMN] == treatment_arm) & (df["conversion"] == 1),
+            "spend",
+        ].to_numpy(dtype=float)
+        comparator_values = df.loc[
+            (df[TREATMENT_COLUMN] == comparator_arm) & (df["conversion"] == 1),
+            "spend",
+        ].to_numpy(dtype=float)
+        diff_test = ttest_ind(
+            treatment_values,
+            comparator_values,
+            equal_var=False,
+            alternative="two-sided",
+        )
+        boot_diff = (
+            aov_bootstrap_means[treatment_arm]
+            - aov_bootstrap_means[comparator_arm]
+        )
+        return {
+            "treatment_arm": treatment_arm,
+            "comparator_arm": comparator_arm,
+            "aov_treatment": float(treatment_values.mean()),
+            "aov_comparator": float(comparator_values.mean()),
+            "difference": float(treatment_values.mean() - comparator_values.mean()),
+            "ci_low": float(np.quantile(boot_diff, 0.025)),
+            "ci_high": float(np.quantile(boot_diff, 0.975)),
+            "welch_p_value": float(diff_test.pvalue),
+            "treatment_converter_count": int(len(treatment_values)),
+            "comparator_converter_count": int(len(comparator_values)),
+        }
+
+    control_summary = summary_by_arm["No E-Mail"]
+    spend_decomposition = []
+    for arm in EMAIL_ARMS:
+        treatment_summary = summary_by_arm[arm]
+        conversion_delta = (
+            treatment_summary["conversion_rate"]
+            - control_summary["conversion_rate"]
+        )
+        aov_delta = (
+            treatment_summary["aov_among_converters"]
+            - control_summary["aov_among_converters"]
+        )
+        volume_contribution = (
+            conversion_delta * control_summary["aov_among_converters"]
+        )
+        aov_contribution = treatment_summary["conversion_rate"] * aov_delta
+        total_difference = (
+            treatment_summary["spend_per_customer"]
+            - control_summary["spend_per_customer"]
+        )
+        spend_decomposition.append(
+            {
+                "arm": arm,
+                "total_spend_per_customer_difference": float(total_difference),
+                "conversion_volume_contribution": float(volume_contribution),
+                "aov_contribution": float(aov_contribution),
+                "conversion_volume_share": (
+                    float(volume_contribution / total_difference)
+                    if total_difference != 0
+                    else None
+                ),
+                "aov_share": (
+                    float(aov_contribution / total_difference)
+                    if total_difference != 0
+                    else None
+                ),
+                "reconciles": math.isclose(
+                    volume_contribution + aov_contribution,
+                    total_difference,
+                    rel_tol=0,
+                    abs_tol=1e-12,
+                ),
+            }
+        )
+
+    post_hoc_diagnostics = {
+        "purpose": "Post-hoc explanation of the already-frozen spend metric; does not change the primary outcomes.",
+        "spend_decomposition_vs_control": spend_decomposition,
+        "aov_differences": [
+            aov_difference("Mens E-Mail", "No E-Mail"),
+            aov_difference("Womens E-Mail", "No E-Mail"),
+            aov_difference("Mens E-Mail", "Womens E-Mail"),
+        ],
+    }
+
     experiment_validity = {
         "srm": {
             "expected_equal_share": 1 / 3,
@@ -399,6 +513,7 @@ def main() -> int:
         "arm_summaries": summaries,
         "contrasts_vs_control": contrasts,
         "head_to_head_mens_vs_womens": head_to_head,
+        "post_hoc_diagnostics": post_hoc_diagnostics,
         "experiment_validity": experiment_validity,
         "balance_rows": balance_rows,
         "method_notes": [
@@ -409,6 +524,7 @@ def main() -> int:
             "Spend confidence intervals use 5,000 stratified percentile bootstrap resamples with seed 42.",
             "Spend p-values use Welch two-sample t-tests; this does not assume equal variances.",
             "AOV among converters is diagnostic and receives no significance claim.",
+            "Spend decomposition and AOV comparisons are post-hoc diagnostics; the frozen primary outcomes are unchanged.",
         ],
         "runtime_seconds": round(time.perf_counter() - started, 4),
     }

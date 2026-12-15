@@ -38,10 +38,10 @@
           <span></span><span></span><span></span>
         </button>
         <div class="nav-links" id="navLinks">
-          <a href="#overview">项目概览</a>
-          <a href="#process">分析过程</a>
-          <a href="#ai-workflow">AI 协作</a>
+          <a href="#overview">项目结论</a>
           <a href="#evidence">关键结果</a>
+          <a href="#ai-workflow">AI 协作</a>
+          <a href="#process">分析流程</a>
           <a href="#audit">验证与说明</a>
         </div>
       </nav>
@@ -58,8 +58,8 @@
               并记录指标口径、AI 协作、模型评估和结果验证过程。
             </p>
             <div class="hero-actions">
-              <a class="button primary" href="#process">
-                查看完整过程
+              <a class="button primary" href="#evidence">
+                查看核心结果
                 <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
                   <path
                     d="M4 10h12M11 5l5 5-5 5"
@@ -70,7 +70,7 @@
                   />
                 </svg>
               </a>
-              <a class="button secondary" href="#evidence">直接看结果</a>
+              <a class="button secondary" href="#process">了解分析过程</a>
             </div>
           </div>
 
@@ -81,11 +81,11 @@
             </div>
             <h2>从业务问题到分析结论</h2>
             <ol class="flow-mini">
-              <li><b>01</b><span>冻结指标口径</span><em>confirmed</em></li>
-              <li><b>02</b><span>验证随机实验</span><em>pass</em></li>
+              <li><b>01</b><span>检查数据与随机化</span><em>pass</em></li>
+              <li><b>02</b><span>冻结指标口径</span><em>confirmed</em></li>
               <li><b>03</b><span>计算增量效果</span><em>analyzed</em></li>
               <li><b>04</b><span>评估 Uplift 策略</span><em>tested</em></li>
-              <li><b>05</b><span>触发证据门禁</span><em>hold</em></li>
+              <li><b>05</b><span>形成审慎建议</span><em>review</em></li>
             </ol>
           </aside>
         </div>
@@ -111,7 +111,7 @@
           <article class="metric-card warn">
             <p class="label">个性化推广门禁</p>
             <p class="value">未通过</p>
-            <p class="note">初版模型未可靠超过全量男装</p>
+            <p class="note">探索性模型未可靠超过全量男装</p>
           </article>
         </div>
       </section>
@@ -119,52 +119,52 @@
       <section class="white" id="overview">
         <div class="section-wrap">
           <div class="section-heading reveal">
-            <p class="eyebrow">01 · 项目概览</p>
-            <h2>明确人、AI 和代码各自负责什么</h2>
+            <p class="eyebrow">01 · 项目结论</p>
+            <h2>结论、动作与适用范围</h2>
             <p>
-              项目从业务目标开始，先固定口径和验证规则，再进入统计、建模与策略模拟。
+              现有证据支持明确邮件的平均增量，但不足以支持个性化策略推广。
             </p>
           </div>
 
           <div class="role-grid">
             <article class="role-card human reveal">
-              <div class="role-icon">人</div>
-              <h3>项目 owner</h3>
-              <p>确定业务问题、关键口径和结论的使用边界。</p>
+              <div class="role-icon">1</div>
+              <h3>邮件有效，男装更强</h3>
+              <p>男装和女装邮件相对不发送都提高购买与人均消费，男装邮件的平均增量更高。</p>
               <ul>
-                <li>批准分析总体、主次指标和比较方法</li>
-                <li>确认成本、毛利仅作为假设</li>
-                <li>决定什么证据下才允许推广</li>
+                <li>男装转化率 +0.68 个百分点</li>
+                <li>男装人均消费 +$0.77</li>
+                <li>男装对女装同样保持正向差异</li>
               </ul>
             </article>
             <article class="role-card ai reveal">
-              <div class="role-icon">AI</div>
-              <h3>AI 辅助</h3>
-              <p>基于受限元数据起草口径、Prompt、代码和报告，不负责最终统计数值。</p>
+              <div class="role-icon">2</div>
+              <h3>男装作为静态基准</h3>
+              <p>在真实成本和毛利尚未确认前，全量男装只作为继续评估的参照，不代表已经完成上线审批。</p>
               <ul>
-                <li>把业务问题转化为候选指标注册表</li>
-                <li>识别歧义、泄漏风险和回退条件</li>
-                <li>基于事实卡解释结果和模型边界</li>
+                <li>个性化 DR 增量低于全量男装</li>
+                <li>95% 区间跨过 0</li>
+                <li>个性化策略暂不推广</li>
               </ul>
             </article>
             <article class="role-card code reveal">
-              <div class="role-icon">Code</div>
-              <h3>确定性代码</h3>
-              <p>使用 Python 和 SQLite 计算同一批结果，完成复算与对账。</p>
+              <div class="role-icon">3</div>
+              <h3>模型结论保持探索性</h3>
+              <p>当前 T-learner 不足以证明个性化优于静态策略，也不能据此断言个性化空间不存在。</p>
               <ul>
-                <li>数据校验、SRM、SMD 与结果守恒</li>
-                <li>区间、p 值、Uplift 和策略模拟</li>
-                <li>Pandas / SQLite 双路径核验</li>
+                <li>转化模型候选在验证集打平</li>
+                <li>部分 Qini 为负，排序未优于随机</li>
+                <li>MDE 约 $0.38–$0.44 每客户</li>
               </ul>
             </article>
           </div>
 
           <div class="principle-strip reveal">
             <p>
-              <strong>执行顺序：</strong>
-              先定义业务问题，再验证数据；口径确认后再进入 EDA 和建模。
+              <strong>口径说明：</strong>
+              指标口径在确认真实 schema 和基础分布后、正式对比与建模前冻结。
             </p>
-            <p><strong>当前状态</strong> · METRICS_FROZEN → DATA_READY → VERIFIED</p>
+            <p><strong>适用边界</strong> · 组均增量 ≠ 长期利润，消费金额 ≠ 净利润</p>
           </div>
         </div>
       </section>
@@ -172,108 +172,56 @@
       <section id="process">
         <div class="section-wrap">
           <div class="section-heading reveal">
-            <p class="eyebrow">02 · 分析流程</p>
-            <h2>分析如何推进，以及何时停止</h2>
-            <p>
-              每个阶段都记录输入、负责人、产物和失败处理。口径冲突、数据不足或模型不胜出时会回到前一步。
-            </p>
+            <p class="eyebrow">04 · 分析流程</p>
+            <h2>四个主要阶段</h2>
+            <p>过程记录用于支持复算和追溯；结果、动作和限制已放在页面前面。</p>
           </div>
 
           <div class="timeline">
             <article class="step reveal">
               <div class="step-top">
-                <span class="step-number">STEP 01</span>
-                <span class="status human">人发起</span>
-              </div>
-              <h3>业务问题卡</h3>
-              <p>比较男装主题邮件、女装主题邮件与不发送邮件，对访问、购买、消费和预算决策的增量效果。</p>
-              <div class="step-output"><span>产物</span> · 项目目标、边界与验收条件</div>
-            </article>
-
-            <article class="step reveal">
-              <div class="step-top">
-                <span class="step-number">STEP 02</span>
-                <span class="status">PASS</span>
-              </div>
-              <h3>数据合格性门禁</h3>
-              <p>从项目目标反推必需字段：真实三臂实验、事前特征、二元漏斗结果与连续消费金额。</p>
-              <div class="step-output"><span>产物</span> · Hillstrom 64,000 × 12</div>
-            </article>
-
-            <article class="step reveal">
-              <div class="step-top">
-                <span class="step-number">STEP 03</span>
-                <span class="status">DATA_CHECKED</span>
-              </div>
-              <h3>Schema 与数据契约</h3>
-              <p>区分实验前特征、实验动作和实验后结果；处理缺失、零值、重复行与结果一致性。</p>
-              <div class="step-output"><span>产物</span> · 数据字典、Profile、契约</div>
-            </article>
-
-            <article class="step reveal">
-              <div class="step-top">
-                <span class="step-number">STEP 04</span>
-                <span class="status human">人工确认 7 项</span>
-              </div>
-              <h3>指标口径冻结</h3>
-              <p>AI 起草候选口径；项目 owner 审核总体、重复行、主次指标、比较方式、校正、区间和利润边界。</p>
-              <div class="step-output"><span>产物</span> · Metric Registry v1.0.1</div>
-            </article>
-
-            <article class="step reveal">
-              <div class="step-top">
-                <span class="step-number">STEP 05</span>
-                <span class="status">PROMPT_ADAPTED</span>
-              </div>
-              <h3>Prompt 规则适配</h3>
-              <p>输入仅限 schema、profile 和最多 5 行样本；要求严格 JSON、字段检查、防泄漏和停止条件。</p>
-              <div class="step-output"><span>产物</span> · 数据接入与口径 Prompt</div>
-            </article>
-
-            <article class="step reveal">
-              <div class="step-top">
-                <span class="step-number">STEP 06</span>
+                <span class="step-number">PHASE 01</span>
                 <span class="status">DATA_READY</span>
               </div>
-              <h3>低内存预处理</h3>
-              <p>先读表头与样本，再按类型压缩并落盘 Parquet；执行字段、范围、逻辑与守恒断言。</p>
+              <h3>数据与实验检查</h3>
+              <p>检查 64,000 × 12 的字段、缺失、取值范围、结果一致性和守恒关系，并完成 SRM 与实验前平衡检验。</p>
               <div class="step-output"><span>产物</span> · 11/11 数据检查通过</div>
             </article>
 
             <article class="step reveal">
               <div class="step-top">
-                <span class="step-number">STEP 07</span>
+                <span class="step-number">PHASE 02</span>
+                <span class="status human">METRICS_FROZEN</span>
+              </div>
+              <h3>指标口径确认</h3>
+              <p>AI 起草候选口径；项目 owner 逐项确认总体、重复行、主次指标、比较方式、多重校正、区间与利润边界。</p>
+              <div class="step-output"><span>产物</span> · Metric Registry v1.0.1</div>
+            </article>
+
+            <article class="step reveal">
+              <div class="step-top">
+                <span class="step-number">PHASE 03</span>
                 <span class="status">ANALYZED</span>
               </div>
-              <h3>确定性统计与 Uplift</h3>
-              <p>SRM、SMD、Holm 校正、Bootstrap、多动作 T-learner、独立测试集与 DR 策略评估。</p>
-              <div class="step-output"><span>产物</span> · 指标事实卡、模型事实卡</div>
+              <h3>分析、Uplift 与策略评估</h3>
+              <p>计算增量与区间；使用 8 个实验前特征训练探索性 T-learner，在独立测试集上评估策略。</p>
+              <div class="step-output"><span>产物</span> · 指标事实卡、模型诊断</div>
             </article>
 
             <article class="step reveal">
               <div class="step-top">
-                <span class="step-number">STEP 08</span>
+                <span class="step-number">PHASE 04</span>
                 <span class="status">VERIFIED</span>
               </div>
-              <h3>Verification / Eval</h3>
-              <p>Pandas 与 SQLite 双路径对账，检查口径版本、模型防泄漏、成本假设和人工确认记录。</p>
+              <h3>核验与封版</h3>
+              <p>Pandas 与 SQLite 双路径对账；检查人工确认、版本、防泄漏、成本假设和关键数字解释。</p>
               <div class="step-output"><span>产物</span> · 11/11 自动核验通过</div>
-            </article>
-
-            <article class="step reveal">
-              <div class="step-top">
-                <span class="step-number">STEP 09</span>
-                <span class="status warn">人工判断</span>
-              </div>
-              <h3>人工决策与回退</h3>
-              <p>男装邮件结论可支持继续评估；个性化模型没有可靠超过全量男装，因此不进入推广。</p>
-              <div class="step-output"><span>产物</span> · 不推广门禁触发</div>
             </article>
           </div>
 
           <div class="loop-note reveal">
-            <b>回退条件：</b>
-            字段缺失时回数据源，口径冲突时回人工确认，模型不胜出时回假设与新验证方案。
+            <b>流程边界：</b>
+            详细 Prompt、字段契约和工作流保留在 GitHub 与证据文件中；主页只展示对理解结果有帮助的信息。
           </div>
         </div>
       </section>
@@ -286,6 +234,39 @@
             <p>
               AI 参与口径草案、脚本和说明初稿；业务定义由项目 owner 确认，指标由程序计算并核验。
             </p>
+          </div>
+
+          <div class="role-grid reveal">
+            <article class="role-card human">
+              <div class="role-icon">人</div>
+              <h3>项目 owner</h3>
+              <p>确定业务问题、关键口径和结论的使用边界。</p>
+              <ul>
+                <li>确认分析总体、主次指标和比较方法</li>
+                <li>确认成本、毛利仅作为假设</li>
+                <li>根据验证结果决定是否推广</li>
+              </ul>
+            </article>
+            <article class="role-card ai">
+              <div class="role-icon">AI</div>
+              <h3>AI 辅助</h3>
+              <p>基于受限元数据起草口径、Prompt、代码和报告，不负责最终统计数值。</p>
+              <ul>
+                <li>整理候选指标注册表</li>
+                <li>识别歧义、泄漏风险和停止条件</li>
+                <li>基于事实卡解释结果和模型边界</li>
+              </ul>
+            </article>
+            <article class="role-card code">
+              <div class="role-icon">Code</div>
+              <h3>确定性代码</h3>
+              <p>使用 Python 和 SQLite 计算同一批结果，完成复算与对账。</p>
+              <ul>
+                <li>数据校验、SRM、SMD 与结果守恒</li>
+                <li>区间、p 值、Uplift 和策略模拟</li>
+                <li>Pandas / SQLite 双路径核验</li>
+              </ul>
+            </article>
           </div>
 
           <div class="ai-layout">
@@ -355,7 +336,7 @@
       <section id="evidence">
         <div class="section-wrap">
           <div class="section-heading reveal">
-            <p class="eyebrow">04 · 主要结果</p>
+            <p class="eyebrow">02 · 关键结果</p>
             <h2>随机实验与增量结果</h2>
             <p>先检查随机化和实验前平衡，再比较各组访问、购买与消费金额。</p>
           </div>
@@ -401,8 +382,8 @@
                 loading="lazy"
               />
               <figcaption>
-                <strong>个性化没有稳定超过静态基准</strong>
-                <span>DR 策略利润与最佳静态策略的差异见热力图。</span>
+                <strong>探索性 Uplift 未稳定超过静态基准</strong>
+                <span>DR 策略利润与最佳静态策略的差异见热力图；模型排序能力有限。</span>
               </figcaption>
             </figure>
           </div>
@@ -444,12 +425,40 @@
             </table>
           </div>
 
+          <div class="principle-strip reveal">
+            <p>
+              <strong>消费增量分解：</strong>
+              男装相对不发送的 $0.77 中，约 100.8% 来自购买人数增加，客单价贡献接近 0。
+            </p>
+            <p><strong>诊断：</strong> 女装客单价表面更高，但差异区间跨过 0，不能写成已验证结论。</p>
+          </div>
+
+          <div class="diagnostics-grid reveal">
+            <article>
+              <b>模型选择打平</b>
+              <span>两个转化候选在验证集增益均为 0，平均 Qini 相同；测试阶段沿用逻辑回归作为回退。</span>
+            </article>
+            <article>
+              <b>负 Qini</b>
+              <span>男装消费 -0.154、男装转化 -0.212、女装转化 -0.052，表示排序未优于随机基准。</span>
+            </article>
+            <article>
+              <b>MDE 约 $0.38–$0.44</b>
+              <span>当前 DR 评估不足以证明小额正增量，但也不能断言个性化空间不存在。</span>
+            </article>
+            <article>
+              <b>全样本 / 测试集对账</b>
+              <span>男装消费增量 $+0.770 / +$0.469；测试估计落在全样本 95% 区间内，差异与抽样波动一致。</span>
+            </article>
+          </div>
+
           <div class="gate-box reveal">
             <div>
               <h3>个性化策略为何暂不进入推广</h3>
               <p>
-                在毛利率 40%、邮件成本 $0.10 的示例情景下，个性化策略 DR 增量为
-                $0.086/客户，95% 区间跨过 0；全量男装为 $0.088/客户。模型没有提供足够证据替代静态基准。
+                在毛利率 40%、邮件成本 $0.10 的假设下，个性化策略 DR 增量为
+                $0.086/客户，95% 区间跨过 0；测试集全量男装为 $0.088/客户。
+                当前模型没有提供足够证据替代静态基准。
               </p>
             </div>
             <div class="gate-value">
@@ -489,7 +498,7 @@
             </article>
             <article class="audit-card reveal">
               <b>60 / 20 / 20</b>
-              <span>分层拆分；验证集选模，测试集保持独立</span>
+              <span>分层拆分；验证集评估模型，测试集保持独立</span>
             </article>
             <article class="audit-card reveal">
               <b>3 × 4</b>

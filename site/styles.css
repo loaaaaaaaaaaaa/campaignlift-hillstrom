@@ -148,7 +148,17 @@ button {
 
 main {
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
+
+.hero { order: 0; }
+.metric-band { order: 1; }
+#overview { order: 2; }
+#evidence { order: 3; }
+#ai-workflow { order: 4; }
+#process { order: 5; }
+#audit { order: 6; }
 
 .section-wrap {
   width: min(calc(100% - 40px), var(--max));
@@ -647,6 +657,10 @@ section.white {
   align-items: start;
 }
 
+.role-grid + .ai-layout {
+  margin-top: 22px;
+}
+
 .ai-contract,
 .human-record {
   padding: 26px;
@@ -864,6 +878,32 @@ td strong {
   gap: 15px;
 }
 
+.diagnostics-grid {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.diagnostics-grid article {
+  padding: 17px;
+  border: 1px solid #ecd8b6;
+  border-radius: 13px;
+  background: #fffaf1;
+}
+
+.diagnostics-grid b {
+  display: block;
+  margin-bottom: 6px;
+  color: #744e16;
+  font-size: 0.88rem;
+}
+
+.diagnostics-grid span {
+  color: #6d604c;
+  font-size: 0.76rem;
+}
+
 .audit-card {
   padding: 21px;
   border: 1px solid var(--line);
@@ -989,6 +1029,10 @@ td strong {
   .audit-grid {
     grid-template-columns: 1fr;
   }
+
+  .diagnostics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 720px) {
@@ -1037,7 +1081,8 @@ td strong {
 
   .metric-grid,
   .timeline,
-  .evidence-grid {
+  .evidence-grid,
+  .diagnostics-grid {
     grid-template-columns: 1fr;
   }
 
