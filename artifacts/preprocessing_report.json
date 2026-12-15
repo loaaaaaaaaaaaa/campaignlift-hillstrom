@@ -1,0 +1,284 @@
+{
+  "status": "DATA_READY",
+  "source": {
+    "file": "D:\\ChatGPT\\实习\\campaignlift\\data\\raw\\hillstrom.csv.gz",
+    "bytes": 443070,
+    "sha256": "bab6578f60db5d792f1c2372c502f029152a5249cf5ea84390f3b7f885d7234f",
+    "md5": "a68a81291f53a14f4e29002629803ba3",
+    "source_mirror": "https://hillstorm1.s3.us-east-2.amazonaws.com/hillstorm_no_indices.csv.gz",
+    "source_note": "scikit-uplift Hillstrom mirror; MD5 matches the published mirror metadata."
+  },
+  "first_pass": {
+    "columns": [
+      "recency",
+      "history_segment",
+      "history",
+      "mens",
+      "womens",
+      "zip_code",
+      "newbie",
+      "channel",
+      "segment",
+      "visit",
+      "conversion",
+      "spend"
+    ],
+    "sample_rows": [
+      {
+        "recency": "10",
+        "history_segment": "2) $100 - $200",
+        "history": "142.44",
+        "mens": "1",
+        "womens": "0",
+        "zip_code": "Surburban",
+        "newbie": "0",
+        "channel": "Phone",
+        "segment": "Womens E-Mail",
+        "visit": "0",
+        "conversion": "0",
+        "spend": "0.0"
+      },
+      {
+        "recency": "6",
+        "history_segment": "3) $200 - $350",
+        "history": "329.08",
+        "mens": "1",
+        "womens": "1",
+        "zip_code": "Rural",
+        "newbie": "1",
+        "channel": "Web",
+        "segment": "No E-Mail",
+        "visit": "0",
+        "conversion": "0",
+        "spend": "0.0"
+      },
+      {
+        "recency": "7",
+        "history_segment": "2) $100 - $200",
+        "history": "180.65",
+        "mens": "0",
+        "womens": "1",
+        "zip_code": "Surburban",
+        "newbie": "1",
+        "channel": "Web",
+        "segment": "Womens E-Mail",
+        "visit": "0",
+        "conversion": "0",
+        "spend": "0.0"
+      },
+      {
+        "recency": "9",
+        "history_segment": "5) $500 - $750",
+        "history": "675.83",
+        "mens": "1",
+        "womens": "0",
+        "zip_code": "Rural",
+        "newbie": "1",
+        "channel": "Web",
+        "segment": "Mens E-Mail",
+        "visit": "0",
+        "conversion": "0",
+        "spend": "0.0"
+      },
+      {
+        "recency": "2",
+        "history_segment": "1) $0 - $100",
+        "history": "45.34",
+        "mens": "1",
+        "womens": "0",
+        "zip_code": "Urban",
+        "newbie": "0",
+        "channel": "Web",
+        "segment": "Womens E-Mail",
+        "visit": "0",
+        "conversion": "0",
+        "spend": "0.0"
+      }
+    ]
+  },
+  "output": {
+    "file": "D:\\ChatGPT\\实习\\campaignlift\\data\\processed\\hillstrom.parquet",
+    "bytes": 452218
+  },
+  "shape": {
+    "rows": 64000,
+    "columns": 12
+  },
+  "dtypes": {
+    "recency": "int8",
+    "history_segment": "category",
+    "history": "float64",
+    "mens": "int8",
+    "womens": "int8",
+    "zip_code": "category",
+    "newbie": "int8",
+    "channel": "category",
+    "segment": "category",
+    "visit": "int8",
+    "conversion": "int8",
+    "spend": "float64"
+  },
+  "pre_treatment_features": [
+    "recency",
+    "history_segment",
+    "history",
+    "mens",
+    "womens",
+    "zip_code",
+    "newbie",
+    "channel"
+  ],
+  "treatment_column": "segment",
+  "post_treatment_columns": [
+    "visit",
+    "conversion",
+    "spend"
+  ],
+  "missing_by_column": {
+    "recency": 0,
+    "history_segment": 0,
+    "history": 0,
+    "mens": 0,
+    "womens": 0,
+    "zip_code": 0,
+    "newbie": 0,
+    "channel": 0,
+    "segment": 0,
+    "visit": 0,
+    "conversion": 0,
+    "spend": 0
+  },
+  "duplicate_rows_all_occurrences": 7634,
+  "duplicate_extra_copies": 6562,
+  "inconsistent_outcomes": {
+    "conversion_without_visit": 0,
+    "spend_without_conversion": 0,
+    "conversion_without_spend": 0
+  },
+  "group_counts": {
+    "Mens E-Mail": 21307,
+    "No E-Mail": 21306,
+    "Womens E-Mail": 21387
+  },
+  "category_values": {
+    "history_segment": {
+      "1) $0 - $100": 22970,
+      "2) $100 - $200": 14254,
+      "3) $200 - $350": 12289,
+      "4) $350 - $500": 6409,
+      "5) $500 - $750": 4911,
+      "6) $750 - $1,000": 1859,
+      "7) $1,000 +": 1308
+    },
+    "zip_code": {
+      "Rural": 9563,
+      "Surburban": 28776,
+      "Urban": 25661
+    },
+    "channel": {
+      "Multichannel": 7762,
+      "Phone": 28021,
+      "Web": 28217
+    },
+    "segment": {
+      "Mens E-Mail": 21307,
+      "No E-Mail": 21306,
+      "Womens E-Mail": 21387
+    }
+  },
+  "numeric_profiles": {
+    "recency": {
+      "count": 64000,
+      "mean": 5.763734375,
+      "std": 3.507591612050416,
+      "min": 1.0,
+      "p50": 6.0,
+      "p95": 11.0,
+      "p99": 12.0,
+      "max": 12.0
+    },
+    "history": {
+      "count": 64000,
+      "mean": 242.08565578124998,
+      "std": 256.15860829226364,
+      "min": 29.99,
+      "p50": 158.11,
+      "p95": 747.2624999999998,
+      "p99": 1218.664300000001,
+      "max": 3345.93
+    },
+    "spend": {
+      "count": 64000,
+      "mean": 1.0509082812500001,
+      "std": 15.036448116095249,
+      "min": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 499.0
+    }
+  },
+  "quality_checks": [
+    {
+      "name": "expected_row_count",
+      "passed": true,
+      "detail": "rows=64000, expected=64000"
+    },
+    {
+      "name": "expected_columns",
+      "passed": true,
+      "detail": "columns=['recency', 'history_segment', 'history', 'mens', 'womens', 'zip_code', 'newbie', 'channel', 'segment', 'visit', 'conversion', 'spend']"
+    },
+    {
+      "name": "no_missing_values",
+      "passed": true,
+      "detail": "total_missing=0"
+    },
+    {
+      "name": "binary_columns_are_0_1",
+      "passed": true,
+      "detail": "values={'mens': [0, 1], 'womens': [0, 1], 'newbie': [0, 1], 'visit': [0, 1], 'conversion': [0, 1]}"
+    },
+    {
+      "name": "treatment_labels_complete",
+      "passed": true,
+      "detail": "invalid_labels=[]"
+    },
+    {
+      "name": "zip_code_labels_valid",
+      "passed": true,
+      "detail": "actual=['Rural', 'Surburban', 'Urban']"
+    },
+    {
+      "name": "channel_labels_valid",
+      "passed": true,
+      "detail": "actual=['Multichannel', 'Phone', 'Web']"
+    },
+    {
+      "name": "history_segment_labels_valid",
+      "passed": true,
+      "detail": "actual=['1) $0 - $100', '2) $100 - $200', '3) $200 - $350', '4) $350 - $500', '5) $500 - $750', '6) $750 - $1,000', '7) $1,000 +']"
+    },
+    {
+      "name": "nonnegative_spend_and_history",
+      "passed": true,
+      "detail": "spend_min=0.0, history_min=29.99"
+    },
+    {
+      "name": "outcome_consistency",
+      "passed": true,
+      "detail": "inconsistent={'conversion_without_visit': 0, 'spend_without_conversion': 0, 'conversion_without_spend': 0}"
+    },
+    {
+      "name": "duplicate_rows_retained_without_id",
+      "passed": true,
+      "detail": "duplicate_rows=7634, extra_copies=6562; not removed because the dataset has no customer ID"
+    }
+  ],
+  "runtime": {
+    "elapsed_seconds": 1.7283,
+    "tracemalloc_current_mb": 2.672,
+    "tracemalloc_peak_mb": 10.493,
+    "process_rss_mb": 107.16
+  }
+}

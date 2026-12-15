@@ -1,0 +1,231 @@
+{
+  "registry_version": "1.0.1",
+  "project": "CampaignLift / Hillstrom",
+  "status": "METRICS_FROZEN",
+  "owner": "project_owner",
+  "confirmed_by": "project_owner (user) after explicit review of the seven proposed decisions on 2026-12-15",
+  "frozen_at": "2026-12-15",
+  "provenance": {
+    "drafted_by": "AI-assisted analysis workflow based on the user-approved workflow and project goals",
+    "draft_basis": "The metric proposals in docs/ai_data_workflow.md, docs/project_scope.md, and prompts/01_metric_alignment.md.",
+    "human_review": "The seven proposed decisions were explained in plain language, and the project owner explicitly replied '确认1-7' on 2026-12-15.",
+    "human_confirmed_on": "2026-12-15",
+    "confirmation_statement": "确认1-7",
+    "confirmed_scope": [
+      "Keep all 64,000 customer rows, including non-visitors, non-purchasers, and zero-spend customers.",
+      "Retain exact duplicate rows because the dataset has no customer ID.",
+      "Use conversion_rate and spend_per_customer as co-primary outcomes, visit_rate as a process outcome, and aov_among_converters as diagnostic only.",
+      "Compare each email arm with No E-Mail and compare Mens E-Mail directly with Womens E-Mail.",
+      "Apply Holm correction to pre-specified multiple-testing families.",
+      "Use Wald intervals for proportions and 5,000 stratified Bootstrap resamples for spend intervals.",
+      "Treat email cost and gross margin only as scenario assumptions, not observed fields or real profit."
+    ]
+  },
+  "change_log": [
+    {
+      "version": "1.0.1",
+      "date": "2026-12-15",
+      "change": "Added the decision-critical Mens E-Mail vs Womens E-Mail head-to-head family and included that visit contrast in the secondary family before final reporting.",
+      "downstream_action": "Rerun experiment analysis and verification."
+    }
+  ],
+  "change_control": "Any change to population, numerator, denominator, comparison, or primary-outcome family increments registry_version and reruns all downstream analyses.",
+  "global_rules": {
+    "valid_population": "All 64,000 rows after schema, missing-value, range, and outcome-consistency checks pass.",
+    "deduplication": "Do not drop exact duplicate feature/outcome rows: the dataset has no customer ID, so identical rows may be different customers.",
+    "arms": [
+      "Mens E-Mail",
+      "Womens E-Mail",
+      "No E-Mail"
+    ],
+    "control_arm": "No E-Mail",
+    "post_treatment_fields": [
+      "visit",
+      "conversion",
+      "spend"
+    ],
+    "pre_treatment_features": [
+      "recency",
+      "history_segment",
+      "history",
+      "mens",
+      "womens",
+      "zip_code",
+      "newbie",
+      "channel"
+    ],
+    "missing_data_rule": "Stop and report; do not silently drop or impute.",
+    "zero_spend_rule": "Zero is a valid business outcome.",
+    "co_primary_family": "Four contrasts: conversion_rate and spend_per_customer for Mens E-Mail vs No E-Mail and Womens E-Mail vs No E-Mail. Apply Holm correction across all four two-sided tests at family-wise alpha 0.05.",
+    "head_to_head_family": "Two decision-critical contrasts: conversion_rate and spend_per_customer for Mens E-Mail vs Womens E-Mail. Apply Holm correction across both two-sided tests at family-wise alpha 0.05.",
+    "secondary_family": "Three visit_rate contrasts: each email arm vs No E-Mail and Mens E-Mail vs Womens E-Mail. Apply Holm correction across all three two-sided tests at alpha 0.05.",
+    "bootstrap": {
+      "replicates": 5000,
+      "seed": 42,
+      "method": "Stratified percentile bootstrap within treatment arms"
+    },
+    "subgroup_minimum": "At least 500 customers per arm in every displayed subgroup; otherwise mark insufficient sample and do not make a strong claim.",
+    "cost_boundary": "Email cost, gross margin, CAC, and customer lifetime value are not in the dataset and must be explicit assumptions."
+  },
+  "metrics": [
+    {
+      "metric_id": "visit_rate",
+      "name": "访问率",
+      "business_use": "Diagnose the upper-funnel response to each email.",
+      "grain": "experiment_arm",
+      "population": "All valid customer rows.",
+      "numerator": "sum(visit == 1)",
+      "denominator": "count(valid_customer_rows in arm)",
+      "filters": [
+        "Valid schema, values, and outcome consistency."
+      ],
+      "missing_handling": "Stop if any value is missing or invalid.",
+      "zero_handling": "visit=0 is a valid non-visit.",
+      "comparison": "Each email arm minus No E-Mail.",
+      "statistical_method": "Two-sided two-proportion z test for p-value; Holm correction across the two visit contrasts; Wald 95% CI.",
+      "priority": "secondary",
+      "owner": "project_owner",
+      "version": "1.0.0",
+      "status": "frozen"
+    },
+    {
+      "metric_id": "conversion_rate",
+      "name": "购买转化率",
+      "business_use": "Primary decision outcome for whether an email increases purchases.",
+      "grain": "experiment_arm",
+      "population": "All valid customer rows, including non-visitors and non-purchasers.",
+      "numerator": "sum(conversion == 1)",
+      "denominator": "count(valid_customer_rows in arm)",
+      "filters": [
+        "Valid schema, values, and outcome consistency."
+      ],
+      "missing_handling": "Stop if any value is missing or invalid.",
+      "zero_handling": "conversion=0 is a valid non-purchase.",
+      "comparison": "Each email arm minus No E-Mail.",
+      "statistical_method": "Two-sided two-proportion z test for p-value; Holm correction across all four co-primary conversion/spend contrasts; Wald 95% CI.",
+      "priority": "co_primary",
+      "owner": "project_owner",
+      "version": "1.0.0",
+      "status": "frozen"
+    },
+    {
+      "metric_id": "spend_per_customer",
+      "name": "每组有效客户人均消费",
+      "business_use": "Primary economic outcome including zero spend from non-purchasers.",
+      "grain": "experiment_arm",
+      "population": "All valid customer rows.",
+      "numerator": "sum(spend)",
+      "denominator": "count(valid_customer_rows in arm)",
+      "filters": [
+        "Valid schema, values, and outcome consistency."
+      ],
+      "missing_handling": "Stop if any value is missing or invalid.",
+      "zero_handling": "spend=0 is a valid business value and remains in the denominator.",
+      "comparison": "Each email arm minus No E-Mail.",
+      "statistical_method": "Welch two-sample t-test for p-value; Holm correction across all four co-primary conversion/spend contrasts; stratified percentile bootstrap 95% CI.",
+      "priority": "co_primary",
+      "owner": "project_owner",
+      "version": "1.0.0",
+      "status": "frozen"
+    },
+    {
+      "metric_id": "aov_among_converters",
+      "name": "转化客户客单价",
+      "business_use": "Diagnostic only: average order value among purchasers.",
+      "grain": "experiment_arm",
+      "population": "Customers with conversion=1.",
+      "numerator": "sum(spend)",
+      "denominator": "sum(conversion == 1)",
+      "filters": [
+        "conversion == 1"
+      ],
+      "missing_handling": "Stop if any value is missing or invalid.",
+      "zero_handling": "Reject conversion=1 with spend<=0; do not drop.",
+      "comparison": "Descriptive comparison across arms; no significance claim.",
+      "statistical_method": "Descriptive mean only; report arm sample sizes.",
+      "priority": "diagnostic",
+      "owner": "project_owner",
+      "version": "1.0.0",
+      "status": "frozen"
+    },
+    {
+      "metric_id": "absolute_lift",
+      "name": "绝对增量",
+      "business_use": "Quantify the additive effect of each email versus no email.",
+      "grain": "treatment_contrast",
+      "population": "All valid customer rows in the compared arms.",
+      "numerator": "treatment_metric - control_metric",
+      "denominator": "1",
+      "filters": [
+        "Metric-specific denominator rules apply."
+      ],
+      "missing_handling": "Stop if either arm cannot be computed.",
+      "zero_handling": "Zero is valid.",
+      "comparison": "Each email arm minus No E-Mail.",
+      "statistical_method": "Treatment minus control estimate with 95% CI; primary p-values use the metric family described in global_rules.",
+      "priority": "derived",
+      "owner": "project_owner",
+      "version": "1.0.0",
+      "status": "frozen"
+    },
+    {
+      "metric_id": "relative_lift",
+      "name": "相对增量",
+      "business_use": "Express lift as a percentage of the No E-Mail baseline.",
+      "grain": "treatment_contrast",
+      "population": "All valid customer rows in the compared arms.",
+      "numerator": "absolute_lift",
+      "denominator": "control_metric",
+      "filters": [
+        "Only computed when control_metric > 0."
+      ],
+      "missing_handling": "Stop if any required value is missing.",
+      "zero_handling": "If control_metric=0, return not_defined rather than divide by zero.",
+      "comparison": "Each email arm divided by the No E-Mail baseline.",
+      "statistical_method": "Point estimate only; infer on absolute_lift.",
+      "priority": "derived",
+      "owner": "project_owner",
+      "version": "1.0.0",
+      "status": "frozen"
+    },
+    {
+      "metric_id": "incremental_spend",
+      "name": "人均增量消费",
+      "business_use": "Economic value of assigning one customer to an email arm rather than no email.",
+      "grain": "treatment_contrast",
+      "population": "All valid customer rows in the compared arms.",
+      "numerator": "spend_per_customer(treatment) - spend_per_customer(control)",
+      "denominator": "1",
+      "filters": [
+        "Valid spend values."
+      ],
+      "missing_handling": "Stop if any value is missing.",
+      "zero_handling": "Zero spend is retained.",
+      "comparison": "Each email arm minus No E-Mail.",
+      "statistical_method": "Same confidence interval and co-primary Holm-adjusted p-value as spend_per_customer.",
+      "priority": "co_primary_derived",
+      "owner": "project_owner",
+      "version": "1.0.0",
+      "status": "frozen"
+    }
+  ],
+  "policy_assumptions": {
+    "status": "simulation_only",
+    "gross_margin_grid": [
+      0.3,
+      0.4,
+      0.5
+    ],
+    "email_cost_grid": [
+      0.05,
+      0.1,
+      0.25,
+      0.5
+    ],
+    "primary_illustrative_case": {
+      "gross_margin": 0.4,
+      "email_cost": 0.1
+    },
+    "interpretation": "Policy values are conditional simulations under explicit assumptions, not observed profit or a recommendation to launch."
+  }
+}

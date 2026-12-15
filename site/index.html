@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="CampaignLift：Hillstrom 三臂随机邮件实验分析，展示指标口径、AI 协作、增量效果、Uplift 评估和结果核验。"
+    />
+    <title>CampaignLift · Hillstrom 邮件营销实验分析</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="nav-wrap" aria-label="主导航">
+        <a class="brand" href="#top" aria-label="CampaignLift 首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M4 7.5h16v10H4zM5 8l7 5 7-5"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          CampaignLift
+        </a>
+        <button
+          class="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="navLinks"
+          aria-label="打开导航"
+        >
+          <span></span><span></span><span></span>
+        </button>
+        <div class="nav-links" id="navLinks">
+          <a href="#overview">项目概览</a>
+          <a href="#process">分析过程</a>
+          <a href="#ai-workflow">AI 协作</a>
+          <a href="#evidence">关键结果</a>
+          <a href="#audit">验证与说明</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="section-wrap hero-grid">
+          <div>
+            <p class="eyebrow">Hillstrom Email Marketing Experiment</p>
+            <h1>Hillstrom 邮件营销<br /><span>实验分析</span></h1>
+            <p class="hero-lead">
+              项目比较男装主题邮件、女装主题邮件和不发送邮件对 64,000 位客户的访问、购买与消费影响，
+              并记录指标口径、AI 协作、模型评估和结果验证过程。
+            </p>
+            <div class="hero-actions">
+              <a class="button primary" href="#process">
+                查看完整过程
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path
+                    d="M4 10h12M11 5l5 5-5 5"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
+              <a class="button secondary" href="#evidence">直接看结果</a>
+            </div>
+          </div>
+
+          <aside class="hero-panel" aria-label="项目状态摘要">
+            <div class="status-kicker">
+              <span>Project status</span>
+              <span class="verified-dot">Verified</span>
+            </div>
+            <h2>从业务问题到分析结论</h2>
+            <ol class="flow-mini">
+              <li><b>01</b><span>冻结指标口径</span><em>confirmed</em></li>
+              <li><b>02</b><span>验证随机实验</span><em>pass</em></li>
+              <li><b>03</b><span>计算增量效果</span><em>analyzed</em></li>
+              <li><b>04</b><span>评估 Uplift 策略</span><em>tested</em></li>
+              <li><b>05</b><span>触发证据门禁</span><em>hold</em></li>
+            </ol>
+          </aside>
+        </div>
+      </section>
+
+      <section class="metric-band" aria-label="核心结果">
+        <div class="section-wrap metric-grid">
+          <article class="metric-card">
+            <p class="label">男装邮件 · 转化率增量</p>
+            <p class="value">+0.68 pp</p>
+            <p class="note">相对不发送，Holm 校正后显著</p>
+          </article>
+          <article class="metric-card">
+            <p class="label">男装邮件 · 人均消费增量</p>
+            <p class="value">+$0.77</p>
+            <p class="note">相对不发送，Bootstrap 区间为正</p>
+          </article>
+          <article class="metric-card">
+            <p class="label">男装 vs 女装 · 转化差</p>
+            <p class="value">+0.37 pp</p>
+            <p class="note">头对头 Holm p = 0.0004</p>
+          </article>
+          <article class="metric-card warn">
+            <p class="label">个性化推广门禁</p>
+            <p class="value">未通过</p>
+            <p class="note">初版模型未可靠超过全量男装</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="white" id="overview">
+        <div class="section-wrap">
+          <div class="section-heading reveal">
+            <p class="eyebrow">01 · 项目概览</p>
+            <h2>明确人、AI 和代码各自负责什么</h2>
+            <p>
+              项目从业务目标开始，先固定口径和验证规则，再进入统计、建模与策略模拟。
+            </p>
+          </div>
+
+          <div class="role-grid">
+            <article class="role-card human reveal">
+              <div class="role-icon">人</div>
+              <h3>项目 owner</h3>
+              <p>确定业务问题、关键口径和结论的使用边界。</p>
+              <ul>
+                <li>批准分析总体、主次指标和比较方法</li>
+                <li>确认成本、毛利仅作为假设</li>
+                <li>决定什么证据下才允许推广</li>
+              </ul>
+            </article>
+            <article class="role-card ai reveal">
+              <div class="role-icon">AI</div>
+              <h3>AI 辅助</h3>
+              <p>基于受限元数据起草口径、Prompt、代码和报告，不负责最终统计数值。</p>
+              <ul>
+                <li>把业务问题转化为候选指标注册表</li>
+                <li>识别歧义、泄漏风险和回退条件</li>
+                <li>基于事实卡解释结果和模型边界</li>
+              </ul>
+            </article>
+            <article class="role-card code reveal">
+              <div class="role-icon">Code</div>
+              <h3>确定性代码</h3>
+              <p>使用 Python 和 SQLite 计算同一批结果，完成复算与对账。</p>
+              <ul>
+                <li>数据校验、SRM、SMD 与结果守恒</li>
+                <li>区间、p 值、Uplift 和策略模拟</li>
+                <li>Pandas / SQLite 双路径核验</li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="principle-strip reveal">
+            <p>
+              <strong>执行顺序：</strong>
+              先定义业务问题，再验证数据；口径确认后再进入 EDA 和建模。
+            </p>
+            <p><strong>当前状态</strong> · METRICS_FROZEN → DATA_READY → VERIFIED</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="process">
+        <div class="section-wrap">
+          <div class="section-heading reveal">
+            <p class="eyebrow">02 · 分析流程</p>
+            <h2>分析如何推进，以及何时停止</h2>
+            <p>
+              每个阶段都记录输入、负责人、产物和失败处理。口径冲突、数据不足或模型不胜出时会回到前一步。
+            </p>
+          </div>
+
+          <div class="timeline">
+            <article class="step reveal">
+              <div class="step-top">
+                <span class="step-number">STEP 01</span>
+                <span class="status human">人发起</span>
+              </div>
+              <h3>业务问题卡</h3>
+              <p>比较男装主题邮件、女装主题邮件与不发送邮件，对访问、购买、消费和预算决策的增量效果。</p>
+              <div class="step-output"><span>产物</span> · 项目目标、边界与验收条件</div>
+            </article>
+
+            <article class="step reveal">
+              <div class="step-top">
+                <span class="step-number">STEP 02</span>
+                <span class="status">PASS</span>
+              </div>
+              <h3>数据合格性门禁</h3>
+              <p>从项目目标反推必需字段：真实三臂实验、事前特征、二元漏斗结果与连续消费金额。</p>
+              <div class="step-output"><span>产物</span> · Hillstrom 64,000 × 12</div>
+            </article>
+
+            <article class="step reveal">
+              <div class="step-top">
+                <span class="step-number">STEP 03</span>
+                <span class="status">DATA_CHECKED</span>
+              </div>
+              <h3>Schema 与数据契约</h3>
+              <p>区分实验前特征、实验动作和实验后结果；处理缺失、零值、重复行与结果一致性。</p>
+              <div class="step-output"><span>产物</span> · 数据字典、Profile、契约</div>
+            </article>
+
+            <article class="step reveal">
+              <div class="step-top">
+                <span class="step-number">STEP 04</span>
+                <span class="status human">人工确认 7 项</span>
+              </div>
+              <h3>指标口径冻结</h3>
+              <p>AI 起草候选口径；项目 owner 审核总体、重复行、主次指标、比较方式、校正、区间和利润边界。</p>
+              <div class="step-output"><span>产物</span> · Metric Registry v1.0.1</div>
+            </article>
+
+            <article class="step reveal">
+              <div class="step-top">
+                <span class="step-number">STEP 05</span>
+                <span class="status">PROMPT_ADAPTED</span>
+              </div>
+              <h3>Prompt 规则适配</h3>
+              <p>输入仅限 schema、profile 和最多 5 行样本；要求严格 JSON、字段检查、防泄漏和停止条件。</p>
+              <div class="step-output"><span>产物</span> · 数据接入与口径 Prompt</div>
+            </article>
+
+            <article class="step reveal">
+              <div class="step-top">
+                <span class="step-number">STEP 06</span>
+                <span class="status">DATA_READY</span>
+              </div>
+              <h3>低内存预处理</h3>
+              <p>先读表头与样本，再按类型压缩并落盘 Parquet；执行字段、范围、逻辑与守恒断言。</p>
+              <div class="step-output"><span>产物</span> · 11/11 数据检查通过</div>
+            </article>
+
+            <article class="step reveal">
+              <div class="step-top">
+                <span class="step-number">STEP 07</span>
+                <span class="status">ANALYZED</span>
+              </div>
+              <h3>确定性统计与 Uplift</h3>
+              <p>SRM、SMD、Holm 校正、Bootstrap、多动作 T-learner、独立测试集与 DR 策略评估。</p>
+              <div class="step-output"><span>产物</span> · 指标事实卡、模型事实卡</div>
+            </article>
+
+            <article class="step reveal">
+              <div class="step-top">
+                <span class="step-number">STEP 08</span>
+                <span class="status">VERIFIED</span>
+              </div>
+              <h3>Verification / Eval</h3>
+              <p>Pandas 与 SQLite 双路径对账，检查口径版本、模型防泄漏、成本假设和人工确认记录。</p>
+              <div class="step-output"><span>产物</span> · 11/11 自动核验通过</div>
+            </article>
+
+            <article class="step reveal">
+              <div class="step-top">
+                <span class="step-number">STEP 09</span>
+                <span class="status warn">人工判断</span>
+              </div>
+              <h3>人工决策与回退</h3>
+              <p>男装邮件结论可支持继续评估；个性化模型没有可靠超过全量男装，因此不进入推广。</p>
+              <div class="step-output"><span>产物</span> · 不推广门禁触发</div>
+            </article>
+          </div>
+
+          <div class="loop-note reveal">
+            <b>回退条件：</b>
+            字段缺失时回数据源，口径冲突时回人工确认，模型不胜出时回假设与新验证方案。
+          </div>
+        </div>
+      </section>
+
+      <section class="white" id="ai-workflow">
+        <div class="section-wrap">
+          <div class="section-heading reveal">
+            <p class="eyebrow">03 · AI 协作方式</p>
+            <h2>AI 的使用范围和验证方式</h2>
+            <p>
+              AI 参与口径草案、脚本和说明初稿；业务定义由项目 owner 确认，指标由程序计算并核验。
+            </p>
+          </div>
+
+          <div class="ai-layout">
+            <article class="ai-contract reveal">
+              <p class="panel-kicker">Limited context</p>
+              <h3>Prompt 只看到元数据，不看到整表</h3>
+              <p>
+                数据接入 Prompt 的输入被限制为真实 schema、profile 和最多 5 行样本，输出必须是可程序校验的 JSON。
+              </p>
+              <div class="code-card" aria-label="受限 Prompt 输入示例">
+                <span class="key">dataset</span>: "Hillstrom Email Marketing"<br />
+                <span class="key">row_count</span>: 64000<br />
+                <span class="key">schema</span>: ["pre_treatment", "treatment", "post_treatment"]<br />
+                <span class="key">sample_rows</span>: "at most 5"<br />
+                <span class="key">output</span>: "strict JSON contract"<br />
+                <span class="key">llm_computes_metrics</span>: false
+              </div>
+              <ul class="contract-rules">
+                <li>不编造未提供字段，不确定内容进入 open_questions</li>
+                <li>`visit`、`conversion`、`spend` 明确标记为实验后结果</li>
+                <li>业务指标、显著性和 Uplift 不交由 LLM 计算</li>
+                <li>字段缺失或样本不足时必须停止并报告</li>
+              </ul>
+            </article>
+
+            <article class="human-record reveal">
+              <p class="panel-kicker">Human in the loop</p>
+              <h3>七项口径由项目 owner 明确确认</h3>
+              <p>
+                AI 先把专业口径翻译成业务后果，项目 owner 在逐项理解后确认；这一步完成后才冻结口径并继续分析。
+              </p>
+              <div class="confirmation-grid">
+                <div class="confirmation-item">
+                  <b>01 · 分析总体</b>
+                  <span>保留全部 64,000 位客户与零值</span>
+                </div>
+                <div class="confirmation-item">
+                  <b>02 · 重复记录</b>
+                  <span>无客户 ID，不删除精确重复行</span>
+                </div>
+                <div class="confirmation-item">
+                  <b>03 · 主次指标</b>
+                  <span>转化率 + 人均消费；访问率为过程指标</span>
+                </div>
+                <div class="confirmation-item">
+                  <b>04 · 比较方式</b>
+                  <span>各自对比不发送；男装/女装头对头</span>
+                </div>
+                <div class="confirmation-item">
+                  <b>05 · 多重校正</b>
+                  <span>预先定义检验族并使用 Holm</span>
+                </div>
+                <div class="confirmation-item">
+                  <b>06 · 不确定性</b>
+                  <span>Wald 区间 + 5,000 次 Bootstrap</span>
+                </div>
+                <div class="confirmation-item full">
+                  <b>07 · 利润边界</b>
+                  <span>成本与毛利不在数据中，只做显式敏感性情景</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="evidence">
+        <div class="section-wrap">
+          <div class="section-heading reveal">
+            <p class="eyebrow">04 · 主要结果</p>
+            <h2>随机实验与增量结果</h2>
+            <p>先检查随机化和实验前平衡，再比较各组访问、购买与消费金额。</p>
+          </div>
+
+          <div class="evidence-grid">
+            <figure class="figure-card reveal">
+              <img
+                src="assets/images/01_experiment_validity.png"
+                alt="三组样本比例卡方检验与实验前特征标准化均值差"
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>随机化通过</strong>
+                <span>SRM p = 0.9037；最大绝对 SMD = 0.0164，低于 0.10。</span>
+              </figcaption>
+            </figure>
+            <figure class="figure-card reveal">
+              <img
+                src="assets/images/02_incremental_effects.png"
+                alt="男装和女装邮件相对不发送的转化率与人均消费增量"
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>两封邮件都产生正向增量</strong>
+                <span>男装邮件增量为转化 +0.68 个百分点、人均消费 +$0.77。</span>
+              </figcaption>
+            </figure>
+            <figure class="figure-card reveal">
+              <img
+                src="assets/images/03_mens_vs_womens.png"
+                alt="男装邮件相对女装邮件的访问、转化和人均消费差异"
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>男装邮件组均效果更强</strong>
+                <span>转化率高 0.37 个百分点；人均消费高 $0.35。</span>
+              </figcaption>
+            </figure>
+            <figure class="figure-card reveal">
+              <img
+                src="assets/images/04_policy_sensitivity.png"
+                alt="不同毛利率和邮件成本下个性化策略与最佳静态策略的比较"
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>个性化没有稳定超过静态基准</strong>
+                <span>DR 策略利润与最佳静态策略的差异见热力图。</span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="result-table-wrap reveal">
+            <table aria-label="核心增量结果">
+              <thead>
+                <tr>
+                  <th>对比</th>
+                  <th>访问率增量</th>
+                  <th>购买转化增量</th>
+                  <th>人均消费增量</th>
+                  <th>关键判断</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>男装邮件 vs 不发送</td>
+                  <td><strong>+7.66 pp</strong></td>
+                  <td><strong>+0.68 pp</strong></td>
+                  <td><strong>+$0.77</strong></td>
+                  <td>Holm 校正后显著</td>
+                </tr>
+                <tr>
+                  <td>女装邮件 vs 不发送</td>
+                  <td><strong>+4.52 pp</strong></td>
+                  <td><strong>+0.31 pp</strong></td>
+                  <td><strong>+$0.42</strong></td>
+                  <td>Holm 校正后显著</td>
+                </tr>
+                <tr>
+                  <td>男装邮件 vs 女装邮件</td>
+                  <td><strong>+3.14 pp</strong></td>
+                  <td><strong>+0.37 pp</strong></td>
+                  <td><strong>+$0.35</strong></td>
+                  <td>男装组均效果更高</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="gate-box reveal">
+            <div>
+              <h3>个性化策略为何暂不进入推广</h3>
+              <p>
+                在毛利率 40%、邮件成本 $0.10 的示例情景下，个性化策略 DR 增量为
+                $0.086/客户，95% 区间跨过 0；全量男装为 $0.088/客户。模型没有提供足够证据替代静态基准。
+              </p>
+            </div>
+            <div class="gate-value">
+              <b>HOLD</b>
+              <span>不上线个性化策略</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="white" id="audit">
+        <div class="section-wrap">
+          <div class="section-heading reveal">
+            <p class="eyebrow">05 · 验证与说明</p>
+            <h2>计算核验与项目边界</h2>
+            <p>
+              确定性结果以与程序对账一致为验收标准；模型与利润情景则报告假设和不确定性，不称为 100% 准确。
+            </p>
+          </div>
+
+          <div class="audit-grid">
+            <article class="audit-card reveal">
+              <b>64,000 × 12</b>
+              <span>真实数据通过字段、范围、结果一致性与守恒检查</span>
+            </article>
+            <article class="audit-card reveal">
+              <b>6,562</b>
+              <span>额外精确副本；因缺少客户 ID 保留，不擅自删除</span>
+            </article>
+            <article class="audit-card reveal">
+              <b>11 / 11</b>
+              <span>Pandas / SQLite 双路径与治理规则自动核验通过</span>
+            </article>
+            <article class="audit-card reveal">
+              <b>8 features</b>
+              <span>Uplift 模型只使用实验前字段，结果变量零泄漏</span>
+            </article>
+            <article class="audit-card reveal">
+              <b>60 / 20 / 20</b>
+              <span>分层拆分；验证集选模，测试集保持独立</span>
+            </article>
+            <article class="audit-card reveal">
+              <b>3 × 4</b>
+              <span>毛利率与邮件成本敏感性网格，所有数值均基于明确假设</span>
+            </article>
+          </div>
+
+          <div class="downloads reveal">
+            <h3>可检查的证据文件</h3>
+            <div class="download-links">
+              <a class="download-link" href="assets/evidence/metric_registry.json" download>
+                冻结口径 JSON
+              </a>
+              <a class="download-link" href="assets/evidence/human_confirmation_record.md" download>
+                人工确认记录
+              </a>
+              <a class="download-link" href="assets/evidence/experiment_facts.json" download>
+                实验事实卡
+              </a>
+              <a class="download-link" href="assets/evidence/uplift_policy_facts.json" download>
+                Uplift 与策略事实卡
+              </a>
+              <a class="download-link" href="assets/evidence/verification_report.json" download>
+                验证报告
+              </a>
+              <a class="download-link" href="assets/evidence/analysis_report.md" download>
+                完整分析报告
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      <div class="section-wrap footer-grid">
+        <p>
+          <strong>CampaignLift</strong> · Hillstrom Email Marketing Experiment
+        </p>
+        <p>数据计算由确定性代码完成 · AI 基于事实卡解释 · 2026</p>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>

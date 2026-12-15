@@ -1,0 +1,65 @@
+{
+  "status": "VERIFIED",
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "raw_data_sha256_matches_preprocessing_report",
+      "passed": true,
+      "detail": "sha256=bab6578f60db5d792f1c2372c502f029152a5249cf5ea84390f3b7f885d7234f"
+    },
+    {
+      "name": "all_registered_metrics_frozen",
+      "passed": true,
+      "detail": "metrics=7"
+    },
+    {
+      "name": "human_confirmation_recorded",
+      "passed": true,
+      "detail": "AI drafted the proposal; the project owner explicitly confirmed all seven decisions before freeze."
+    },
+    {
+      "name": "downstream_artifacts_use_current_registry_version",
+      "passed": true,
+      "detail": "registry_version=1.0.1"
+    },
+    {
+      "name": "processed_rows_and_columns",
+      "passed": true,
+      "detail": "shape=(64000, 12)"
+    },
+    {
+      "name": "sqlite_vs_json_arm_aggregates",
+      "passed": true,
+      "detail": "per_arm={'Mens E-Mail': True, 'No E-Mail': True, 'Womens E-Mail': True}"
+    },
+    {
+      "name": "dataset_conservation",
+      "passed": true,
+      "detail": "rows=64000, spend=67258.12999999996"
+    },
+    {
+      "name": "holm_adjustments_bounded",
+      "passed": true,
+      "detail": "checks four co-primary and two head-to-head p-values"
+    },
+    {
+      "name": "model_split_complete_and_disjoint_in_size",
+      "passed": true,
+      "detail": "split_rows={'train': 38400, 'validation': 12800, 'test': 12800}"
+    },
+    {
+      "name": "no_post_treatment_feature_leakage",
+      "passed": true,
+      "detail": "features=['channel', 'history', 'history_segment', 'mens', 'newbie', 'recency', 'womens', 'zip_code']"
+    },
+    {
+      "name": "personalization_superiority_claim_guard",
+      "passed": true,
+      "detail": "observed DR policy=0.086075, always_mens=0.087545, superiority_gate=False"
+    }
+  ],
+  "personalization_superiority_gate": {
+    "passed": false,
+    "interpretation": "The personalized model must exceed the best static policy and have a positive lower confidence bound before a scale recommendation is allowed."
+  }
+}

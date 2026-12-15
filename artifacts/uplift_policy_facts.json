@@ -1,0 +1,517 @@
+{
+  "status": "ANALYZED",
+  "registry_version": "1.0.1",
+  "split": {
+    "rows": {
+      "train": 38400,
+      "validation": 12800,
+      "test": 12800
+    },
+    "shares": {
+      "train": 0.6,
+      "validation": 0.2,
+      "test": 0.2
+    },
+    "seed": 42,
+    "stratified_by": [
+      "segment",
+      "conversion"
+    ],
+    "features_used": [
+      "recency",
+      "history_segment",
+      "history",
+      "mens",
+      "womens",
+      "zip_code",
+      "newbie",
+      "channel"
+    ],
+    "excluded_from_features": [
+      "segment",
+      "visit",
+      "conversion",
+      "spend"
+    ]
+  },
+  "estimated_train_propensities": {
+    "No E-Mail": 0.3329166666666667,
+    "Mens E-Mail": 0.3329166666666667,
+    "Womens E-Mail": 0.33416666666666667
+  },
+  "candidate_results": {
+    "spend": [
+      {
+        "candidate": "ridge",
+        "validation_policy_gain_vs_no_email": 0.663888998771859,
+        "validation_gain_ci_low": 0.012452823611315323,
+        "validation_gain_ci_high": 1.3316603785643553,
+        "validation_send_rate": 0.938984375,
+        "action_mix": {
+          "No E-Mail": 781,
+          "Mens E-Mail": 8077,
+          "Womens E-Mail": 3942
+        },
+        "validation_mean_qini_normalized": -0.2310177783348041
+      },
+      {
+        "candidate": "hist_gradient_boosting",
+        "validation_policy_gain_vs_no_email": 0.35054312145533645,
+        "validation_gain_ci_low": -0.24072480726794399,
+        "validation_gain_ci_high": 0.9430010612562078,
+        "validation_send_rate": 0.85203125,
+        "action_mix": {
+          "No E-Mail": 1894,
+          "Mens E-Mail": 6787,
+          "Womens E-Mail": 4119
+        },
+        "validation_mean_qini_normalized": -0.3370345281969623
+      }
+    ],
+    "conversion": [
+      {
+        "candidate": "logistic",
+        "validation_policy_gain_vs_no_email": 0.0,
+        "validation_gain_ci_low": 0.0,
+        "validation_gain_ci_high": 0.0,
+        "validation_send_rate": 0.0,
+        "action_mix": {
+          "No E-Mail": 12800,
+          "Mens E-Mail": 0,
+          "Womens E-Mail": 0
+        },
+        "validation_mean_qini_normalized": 0.13154215241755754
+      },
+      {
+        "candidate": "hist_gradient_boosting",
+        "validation_policy_gain_vs_no_email": 0.0,
+        "validation_gain_ci_low": 0.0,
+        "validation_gain_ci_high": 0.0,
+        "validation_send_rate": 0.0,
+        "action_mix": {
+          "No E-Mail": 12800,
+          "Mens E-Mail": 0,
+          "Womens E-Mail": 0
+        },
+        "validation_mean_qini_normalized": 0.13154215241755754
+      }
+    ]
+  },
+  "selected_candidates": {
+    "spend": "ridge",
+    "conversion": "logistic"
+  },
+  "policy_assumption_interpretation": "Profit simulations assume profit = gross_margin * incremental_spend - email_cost. These assumptions are not observed in Hillstrom and are sensitivity scenarios only.",
+  "primary_illustrative_case": {
+    "gross_margin": 0.4,
+    "email_cost": 0.1,
+    "email_send_rate": 0.946328125,
+    "action_mix": {
+      "No E-Mail": 687,
+      "Mens E-Mail": 8044,
+      "Womens E-Mail": 4069
+    },
+    "direct_modeled_profit_gain_per_customer": 0.3017726580503114,
+    "incremental_profit_per_customer": {
+      "estimate": 0.08607548104065241,
+      "ci_low": -0.18340550218349583,
+      "ci_high": 0.35441092718747136
+    },
+    "incremental_spend_per_customer": {
+      "estimate": 0.45177073385163086,
+      "ci_low": -0.19388366840838914,
+      "ci_high": 1.1332041993850746
+    },
+    "incremental_conversion_rate": {
+      "estimate": 0.0063220000686643844,
+      "ci_low": 0.002332638366536725,
+      "ci_high": 0.010071426565001764
+    }
+  },
+  "scenario_grid": [
+    {
+      "gross_margin": 0.3,
+      "email_cost": 0.05,
+      "email_send_rate": 0.967265625,
+      "action_mix": {
+        "No E-Mail": 419,
+        "Mens E-Mail": 8249,
+        "Womens E-Mail": 4132
+      },
+      "direct_modeled_profit_gain_per_customer": 0.25024874483304627,
+      "incremental_profit_per_customer": {
+        "estimate": 0.08668461128097144,
+        "ci_low": -0.09883386329917498,
+        "ci_high": 0.2876944351459312
+      },
+      "incremental_spend_per_customer": {
+        "estimate": 0.45015964176990464,
+        "ci_low": -0.19669908473937192,
+        "ci_high": 1.1487039715555332
+      },
+      "incremental_conversion_rate": {
+        "estimate": 0.0063220000686643844,
+        "ci_low": 0.0025690403801197884,
+        "ci_high": 0.010307850523878039
+      }
+    },
+    {
+      "gross_margin": 0.3,
+      "email_cost": 0.1,
+      "email_send_rate": 0.920234375,
+      "action_mix": {
+        "No E-Mail": 1021,
+        "Mens E-Mail": 7819,
+        "Womens E-Mail": 3960
+      },
+      "direct_modeled_profit_gain_per_customer": 0.20296113002760335,
+      "incremental_profit_per_customer": {
+        "estimate": 0.04123801508044296,
+        "ci_low": -0.15562824552496,
+        "ci_high": 0.24361912518415732
+      },
+      "incremental_spend_per_customer": {
+        "estimate": 0.44420484193481,
+        "ci_low": -0.22799524638937935,
+        "ci_high": 1.0936133036072047
+      },
+      "incremental_conversion_rate": {
+        "estimate": 0.006088209544973612,
+        "ci_low": 0.0021031930109020316,
+        "ci_high": 0.01007320413375198
+      }
+    },
+    {
+      "gross_margin": 0.3,
+      "email_cost": 0.25,
+      "email_send_rate": 0.571171875,
+      "action_mix": {
+        "No E-Mail": 5489,
+        "Mens E-Mail": 4971,
+        "Womens E-Mail": 2340
+      },
+      "direct_modeled_profit_gain_per_customer": 0.08823877895158262,
+      "incremental_profit_per_customer": {
+        "estimate": -0.04473753378079844,
+        "ci_low": -0.2074384717651588,
+        "ci_high": 0.11677897647354397
+      },
+      "incremental_spend_per_customer": {
+        "estimate": 0.32685144989733844,
+        "ci_low": -0.19666077866868192,
+        "ci_high": 0.8628931276734365
+      },
+      "incremental_conversion_rate": {
+        "estimate": 0.00538508235044429,
+        "ci_low": 0.0023334283970923753,
+        "ci_high": 0.008663438497779332
+      }
+    },
+    {
+      "gross_margin": 0.3,
+      "email_cost": 0.5,
+      "email_send_rate": 0.114453125,
+      "action_mix": {
+        "No E-Mail": 11335,
+        "Mens E-Mail": 1079,
+        "Womens E-Mail": 386
+      },
+      "direct_modeled_profit_gain_per_customer": 0.01792411662191895,
+      "incremental_profit_per_customer": {
+        "estimate": -0.03872427143140358,
+        "ci_low": -0.11646291522542444,
+        "ci_high": 0.023401413139155256
+      },
+      "incremental_spend_per_customer": {
+        "estimate": 0.06167430356198808,
+        "ci_low": -0.20192915184061377,
+        "ci_high": 0.26905539441586523
+      },
+      "incremental_conversion_rate": {
+        "estimate": 0.002108503771859463,
+        "ci_low": 0.00023291271196227217,
+        "ci_high": 0.00398589434580008
+      }
+    },
+    {
+      "gross_margin": 0.4,
+      "email_cost": 0.05,
+      "email_send_rate": 0.973671875,
+      "action_mix": {
+        "No E-Mail": 337,
+        "Mens E-Mail": 8321,
+        "Womens E-Mail": 4142
+      },
+      "direct_modeled_profit_gain_per_customer": 0.3498396040051378,
+      "incremental_profit_per_customer": {
+        "estimate": 0.13092452701481322,
+        "ci_low": -0.12592314996961412,
+        "ci_high": 0.38051696272066066
+      },
+      "incremental_spend_per_customer": {
+        "estimate": 0.4490203019120328,
+        "ci_low": -0.19880931715057973,
+        "ci_high": 1.1111616491647327
+      },
+      "incremental_conversion_rate": {
+        "estimate": 0.0063220000686643844,
+        "ci_low": 0.0025672847566627862,
+        "ci_high": 0.010308750280899753
+      }
+    },
+    {
+      "gross_margin": 0.4,
+      "email_cost": 0.1,
+      "email_send_rate": 0.946328125,
+      "action_mix": {
+        "No E-Mail": 687,
+        "Mens E-Mail": 8044,
+        "Womens E-Mail": 4069
+      },
+      "direct_modeled_profit_gain_per_customer": 0.3017726580503114,
+      "incremental_profit_per_customer": {
+        "estimate": 0.08607548104065241,
+        "ci_low": -0.18340550218349583,
+        "ci_high": 0.35441092718747136
+      },
+      "incremental_spend_per_customer": {
+        "estimate": 0.45177073385163086,
+        "ci_low": -0.19388366840838914,
+        "ci_high": 1.1332041993850746
+      },
+      "incremental_conversion_rate": {
+        "estimate": 0.0063220000686643844,
+        "ci_low": 0.002332638366536725,
+        "ci_high": 0.010071426565001764
+      }
+    },
+    {
+      "gross_margin": 0.4,
+      "email_cost": 0.25,
+      "email_send_rate": 0.74515625,
+      "action_mix": {
+        "No E-Mail": 3262,
+        "Mens E-Mail": 6390,
+        "Womens E-Mail": 3148
+      },
+      "direct_modeled_profit_gain_per_customer": 0.17266780361315162,
+      "incremental_profit_per_customer": {
+        "estimate": -0.07654150480919228,
+        "ci_low": -0.32127102073645325,
+        "ci_high": 0.14413625203606917
+      },
+      "incremental_spend_per_customer": {
+        "estimate": 0.27436889422701916,
+        "ci_low": -0.2922429906469859,
+        "ci_high": 0.8479833726159417
+      },
+      "incremental_conversion_rate": {
+        "estimate": 0.0056197506858635645,
+        "ci_low": 0.0018685685660691828,
+        "ci_high": 0.009369177182200945
+      }
+    },
+    {
+      "gross_margin": 0.4,
+      "email_cost": 0.5,
+      "email_send_rate": 0.254296875,
+      "action_mix": {
+        "No E-Mail": 9545,
+        "Mens E-Mail": 2345,
+        "Womens E-Mail": 910
+      },
+      "direct_modeled_profit_gain_per_customer": 0.05236098089549138,
+      "incremental_profit_per_customer": {
+        "estimate": -0.027675900906761246,
+        "ci_low": -0.15929216748718383,
+        "ci_high": 0.0894280596118205
+      },
+      "incremental_spend_per_customer": {
+        "estimate": 0.2486813414830968,
+        "ci_low": -0.0705329372124928,
+        "ci_high": 0.5402301618046205
+      },
+      "incremental_conversion_rate": {
+        "estimate": 0.0037494264963373793,
+        "ci_low": 0.0014009875186876365,
+        "ci_high": 0.006328166696057103
+      }
+    },
+    {
+      "gross_margin": 0.5,
+      "email_cost": 0.05,
+      "email_send_rate": 0.978046875,
+      "action_mix": {
+        "No E-Mail": 281,
+        "Mens E-Mail": 8368,
+        "Womens E-Mail": 4151
+      },
+      "direct_modeled_profit_gain_per_customer": 0.4495017402155462,
+      "incremental_profit_per_customer": {
+        "estimate": 0.1743745397770012,
+        "ci_low": -0.16898937474312045,
+        "ci_high": 0.5041583631882862
+      },
+      "incremental_spend_per_customer": {
+        "estimate": 0.44655376705400246,
+        "ci_low": -0.23161198383607143,
+        "ci_high": 1.135246490556561
+      },
+      "incremental_conversion_rate": {
+        "estimate": 0.0063220000686643844,
+        "ci_low": 0.002336127668157516,
+        "ci_high": 0.010073182188458764
+      }
+    },
+    {
+      "gross_margin": 0.5,
+      "email_cost": 0.1,
+      "email_send_rate": 0.95921875,
+      "action_mix": {
+        "No E-Mail": 522,
+        "Mens E-Mail": 8172,
+        "Womens E-Mail": 4106
+      },
+      "direct_modeled_profit_gain_per_customer": 0.401033812362399,
+      "incremental_profit_per_customer": {
+        "estimate": 0.12884473570581156,
+        "ci_low": -0.20981265674874502,
+        "ci_high": 0.4352575240490861
+      },
+      "incremental_spend_per_customer": {
+        "estimate": 0.4495332214116229,
+        "ci_low": -0.22313054703646318,
+        "ci_high": 1.0901437842756692
+      },
+      "incremental_conversion_rate": {
+        "estimate": 0.0063220000686643844,
+        "ci_low": 0.002570774058283578,
+        "ci_high": 0.010310505904356755
+      }
+    },
+    {
+      "gross_margin": 0.5,
+      "email_cost": 0.25,
+      "email_send_rate": 0.83265625,
+      "action_mix": {
+        "No E-Mail": 2142,
+        "Mens E-Mail": 7107,
+        "Womens E-Mail": 3551
+      },
+      "direct_modeled_profit_gain_per_customer": 0.26510244679662126,
+      "incremental_profit_per_customer": {
+        "estimate": -0.08767308269632497,
+        "ci_low": -0.3905275079885392,
+        "ci_high": 0.22454759621892362
+      },
+      "incremental_spend_per_customer": {
+        "estimate": 0.24098195960735005,
+        "ci_low": -0.3865893065289838,
+        "ci_high": 0.8558789954620418
+      },
+      "incremental_conversion_rate": {
+        "estimate": 0.004915745679605742,
+        "ci_low": 0.0011645635598113604,
+        "ci_high": 0.008433159221002563
+      }
+    },
+    {
+      "gross_margin": 0.5,
+      "email_cost": 0.5,
+      "email_send_rate": 0.417578125,
+      "action_mix": {
+        "No E-Mail": 7455,
+        "Mens E-Mail": 3758,
+        "Womens E-Mail": 1587
+      },
+      "direct_modeled_profit_gain_per_customer": 0.10589748237950372,
+      "incremental_profit_per_customer": {
+        "estimate": -0.04311227911293395,
+        "ci_low": -0.22234372281290818,
+        "ci_high": 0.12038240060880506
+      },
+      "incremental_spend_per_customer": {
+        "estimate": 0.3313535667741321,
+        "ci_low": -0.028240696593979608,
+        "ci_high": 0.6498134816629402
+      },
+      "incremental_conversion_rate": {
+        "estimate": 0.004450798067409699,
+        "ci_low": 0.0016356339088136982,
+        "ci_high": 0.007265062468983986
+      }
+    }
+  ],
+  "static_policies_primary_case": [
+    {
+      "policy": "always_no_email",
+      "email_send_rate": 0.0,
+      "incremental_spend_per_customer": 0.0,
+      "incremental_conversion_rate": 0.0,
+      "incremental_profit_per_customer": 0.0,
+      "evaluation_note": "Direct randomized test-arm mean; no model adjustment."
+    },
+    {
+      "policy": "always_mens_email",
+      "email_send_rate": 1.0,
+      "incremental_spend_per_customer": 0.46886176953766734,
+      "incremental_conversion_rate": 0.006805914104670265,
+      "incremental_profit_per_customer": 0.08754470781506693,
+      "evaluation_note": "Direct randomized test-arm mean; no model adjustment."
+    },
+    {
+      "policy": "always_womens_email",
+      "email_send_rate": 1.0,
+      "incremental_spend_per_customer": 0.39283869793759907,
+      "incremental_conversion_rate": 0.003250174808122508,
+      "incremental_profit_per_customer": 0.05713547917503964,
+      "evaluation_note": "Direct randomized test-arm mean; no model adjustment."
+    }
+  ],
+  "qini_test": [
+    {
+      "arm": "Mens E-Mail",
+      "outcome": "spend",
+      "qini_auc": 692.0152706189606,
+      "qini_coefficient": -306.89472938103927,
+      "qini_normalized": -0.15361480482778195,
+      "curve_endpoint": 1997.8199999999997,
+      "treatment_fraction_in_subset": 0.5
+    },
+    {
+      "arm": "Mens E-Mail",
+      "outcome": "conversion",
+      "qini_auc": 8.346587270352341,
+      "qini_coefficient": -6.153412729647659,
+      "qini_normalized": -0.21218664584991928,
+      "curve_endpoint": 29.0,
+      "treatment_fraction_in_subset": 0.5
+    },
+    {
+      "arm": "Womens E-Mail",
+      "outcome": "spend",
+      "qini_auc": 1443.8565801206653,
+      "qini_coefficient": 603.5746052321417,
+      "qini_normalized": 0.35915003729088396,
+      "curve_endpoint": 1680.5639497770471,
+      "treatment_fraction_in_subset": 0.5009954327204591
+    },
+    {
+      "arm": "Womens E-Mail",
+      "outcome": "conversion",
+      "qini_auc": 6.224726792462926,
+      "qini_coefficient": -0.7273971221111175,
+      "qini_normalized": -0.05231474086546724,
+      "curve_endpoint": 13.904247829148087,
+      "treatment_fraction_in_subset": 0.5009954327204591
+    }
+  ],
+  "method_notes": [
+    "T-learners fit a separate outcome model in each randomized arm using pre-treatment features only.",
+    "Validation selects model family; final evaluation uses an untouched 20% holdout.",
+    "Policy gains versus no email use doubly robust influence-style scores with validation-estimated arm propensities.",
+    "Bootstrap intervals are conditional on the selected models and are sensitivity diagnostics, not launch guarantees.",
+    "Qini endpoints can differ in sign across arms; normalized Qini is reported for descriptive model ranking only."
+  ],
+  "runtime_seconds": 11.1043
+}

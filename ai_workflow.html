@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampaignLift｜AI 驱动的 Hillstrom 实验与 Uplift 工作流</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --soft: #f8fafc;
+      --ink: #112235;
+      --muted: #617083;
+      --line: #dbe4ee;
+      --blue: #245fc7;
+      --blue-soft: #eaf1ff;
+      --teal: #087d74;
+      --teal-soft: #e6f7f4;
+      --purple: #6845bf;
+      --purple-soft: #f0ebff;
+      --amber: #9f5b00;
+      --amber-soft: #fff3df;
+      --navy: #10263e;
+      --shadow: 0 16px 38px rgba(16, 38, 62, 0.08);
+      --radius: 18px;
+      --max: 1180px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 0%, rgba(36, 95, 199, 0.11), transparent 28rem),
+        radial-gradient(circle at 94% 10%, rgba(8, 125, 116, 0.09), transparent 25rem),
+        var(--bg);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+      line-height: 1.65;
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 66px 24px 52px;
+      color: #fff;
+      background: linear-gradient(135deg, #10243a 0%, #18416a 55%, #08756d 100%);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -145px;
+      top: -185px;
+      width: 450px;
+      height: 450px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 55px rgba(255, 255, 255, 0.035),
+        0 0 0 110px rgba(255, 255, 255, 0.022);
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      width: min(var(--max), 100%);
+      margin: 0 auto;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.07em;
+    }
+
+    h1 {
+      margin: 18px 0 10px;
+      font-size: clamp(37px, 6vw, 62px);
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+    }
+
+    .hero-subtitle {
+      max-width: 950px;
+      margin: 0 0 20px;
+      color: rgba(255, 255, 255, 0.93);
+      font-size: clamp(18px, 2.3vw, 26px);
+      font-weight: 500;
+    }
+
+    .hero-copy {
+      max-width: 860px;
+      margin: 0;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 15px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .hero-card {
+      padding: 15px 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-card strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 16px;
+    }
+
+    .hero-card span {
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 13px;
+    }
+
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+
+    .nav-inner {
+      display: flex;
+      gap: 4px;
+      width: min(var(--max), 100%);
+      margin: 0 auto;
+      padding: 0 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-inner::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-inner a {
+      padding: 14px 10px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .nav-inner a:hover {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    main {
+      width: min(var(--max), 100%);
+      margin: 0 auto;
+      padding: 28px 24px 70px;
+    }
+
+    section {
+      margin-top: 36px;
+      scroll-margin-top: 72px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 17px;
+    }
+
+    .eyebrow {
+      margin-bottom: 4px;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+    }
+
+    .section-note {
+      max-width: 650px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .panel {
+      padding: 22px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .callout {
+      padding: 16px 18px;
+      border-radius: 13px;
+      border: 1px solid #c7dafc;
+      background: var(--blue-soft);
+      color: #183e73;
+      font-size: 14px;
+    }
+
+    .callout.good {
+      border-color: #b8e4dc;
+      background: var(--teal-soft);
+      color: #075b55;
+    }
+
+    .callout.warn {
+      border-color: #efd09a;
+      background: var(--amber-soft);
+      color: #754100;
+    }
+
+    .callout.purple {
+      border-color: #d9ccfa;
+      background: var(--purple-soft);
+      color: #55359f;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      padding: 14px 13px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      color: var(--muted);
+      background: var(--soft);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td strong {
+      color: var(--ink);
+    }
+
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 27px;
+      height: 27px;
+      border-radius: 9px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .ai-cell {
+      background: #fcfbff;
+    }
+
+    .ai-cell strong {
+      color: var(--purple);
+    }
+
+    .workflow-table td:first-child {
+      white-space: nowrap;
+      font-weight: 800;
+    }
+
+    .grid-2,
+    .grid-3,
+    .grid-4 {
+      display: grid;
+      gap: 15px;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .grid-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .card {
+      padding: 18px;
+      border-radius: 15px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+
+    .card h3 {
+      margin: 0 0 7px;
+      font-size: 17px;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .card ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .agent-stack {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr 1.2fr 0.9fr;
+      gap: 13px;
+    }
+
+    .agent-box {
+      padding: 17px;
+      border-radius: 15px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+    }
+
+    .agent-box.ai {
+      background: var(--purple-soft);
+      border-color: #d8ccfa;
+    }
+
+    .agent-box.code {
+      background: var(--teal-soft);
+      border-color: #bde8e1;
+    }
+
+    .agent-box h3 {
+      margin: 0 0 7px;
+      font-size: 16px;
+    }
+
+    .agent-box p,
+    .agent-box li {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .agent-box ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    code,
+    .mono {
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: #edf2f8;
+      color: #233b5c;
+      font-family: Consolas, "SFMono-Regular", monospace;
+      font-size: 0.93em;
+    }
+
+    .formula {
+      margin: 12px 0;
+      padding: 13px 15px;
+      border-left: 4px solid var(--teal);
+      border-radius: 8px;
+      background: var(--teal-soft);
+      color: #074f4b;
+      font-family: Consolas, "SFMono-Regular", monospace;
+      font-size: 13px;
+      overflow-x: auto;
+    }
+
+    .scenario {
+      padding: 18px;
+      border-radius: 15px;
+      background: linear-gradient(180deg, #fbfaff, #fff);
+      border: 1px solid #ded5fa;
+    }
+
+    .scenario h3 {
+      margin: 0 0 5px;
+      font-size: 16px;
+    }
+
+    .scenario .q {
+      margin-bottom: 10px;
+      color: #59439f;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .scenario ol {
+      margin: 0;
+      padding-left: 19px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .scenario li + li {
+      margin-top: 4px;
+    }
+
+    .gate-list {
+      counter-reset: gate;
+      display: grid;
+      gap: 9px;
+    }
+
+    .gate {
+      position: relative;
+      padding: 12px 14px 12px 46px;
+      border-radius: 12px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .gate::before {
+      counter-increment: gate;
+      content: counter(gate);
+      position: absolute;
+      left: 13px;
+      top: 12px;
+      display: grid;
+      place-items: center;
+      width: 23px;
+      height: 23px;
+      border-radius: 7px;
+      background: var(--teal);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .gate strong {
+      color: var(--ink);
+    }
+
+    footer {
+      padding: 0 24px 40px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .grid-3,
+      .grid-4,
+      .agent-stack {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .panel {
+        overflow-x: auto;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .hero {
+        padding-top: 48px;
+      }
+
+      .hero-grid,
+      .grid-2,
+      .grid-3,
+      .grid-4,
+      .agent-stack {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media print {
+      .top-nav {
+        display: none;
+      }
+
+      body {
+        background: #fff;
+      }
+
+      .hero {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .panel,
+      .card,
+      .scenario {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="badge">AI WORKFLOW · HILLSTROM · CAMPAIGNLIFT</span>
+      <h1>CampaignLift</h1>
+      <p class="hero-subtitle">AI 驱动的三臂邮件实验、Uplift 与预算决策工作流</p>
+      <p class="hero-copy">
+        从业务立项、指标注册、实验审计、上线监控、ATE/CATE 分析到策略复盘，把 AI 放进“理解问题、调用工具、校验口径、解释结果、沉淀知识”的每个环节；所有统计数字由确定性代码计算。
+      </p>
+      <div class="hero-grid">
+        <div class="hero-card">
+          <strong>实验设计</strong>
+          <span>男装邮件 / 女装邮件 / 无邮件对照</span>
+        </div>
+        <div class="hero-card">
+          <strong>业务漏斗</strong>
+          <span>触达 → visit → conversion → spend</span>
+        </div>
+        <div class="hero-card">
+          <strong>AI 角色</strong>
+          <span>NL2SQL、口径审计、异常归因、报告初稿</span>
+        </div>
+        <div class="hero-card">
+          <strong>最终输出</strong>
+          <span>最优发送策略、预算分配和复盘资产</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="top-nav" aria-label="页面导航">
+    <div class="nav-inner">
+      <a href="#main-table">六步工作流</a>
+      <a href="#agent">Agent 编排</a>
+      <a href="#tools">工具层</a>
+      <a href="#scenarios">AI 场景</a>
+      <a href="#guardrails">边界与验收</a>
+      <a href="#artifacts">最终沉淀</a>
+    </div>
+  </nav>
+
+  <main>
+    <section id="main-table">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">01 · Six-Step Workflow</div>
+          <h2>按照“步骤 / 谁在做 / 干什么 / AI 在哪”展开</h2>
+        </div>
+        <p class="section-note">这里把 Hillstrom 已有的三臂实验当作历史实验资产：先验证实验有效性，再完成分析并把结论沉淀成可复用策略。</p>
+      </div>
+      <div class="panel">
+        <table class="workflow-table">
+          <thead>
+            <tr>
+              <th>步骤</th>
+              <th>谁在做</th>
+              <th>干什么</th>
+              <th>AI 在哪</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="step-num">1</span><br>立项</td>
+              <td>业务方<br>数据分析 / 增长</td>
+              <td>
+                把“我们要发邮件”翻译成可验证的决策问题：<br>
+                <strong>给谁发、发男装邮件还是女装邮件、哪些人不应该被打扰、预算和毛利约束下怎么选。</strong><br>
+                明确目标不是“提高整体转化率”，而是最大化<strong>增量访问、增量购买和增量利润</strong>。
+              </td>
+              <td class="ai-cell">
+                <strong>辅助澄清问题</strong><br>
+                AI 根据业务描述生成问题树、决策变量和待确认假设；检查“总转化”和“增量转化”是否混淆；列出需要人工确认的成本、毛利和发送约束。<br>
+                不替业务方拍脑袋确定目标。
+              </td>
+            </tr>
+            <tr>
+              <td><span class="step-num">2</span><br>指标注册</td>
+              <td>数据团队<br>指标 owner</td>
+              <td>
+                所有指标必须先登记：<br>
+                名称、业务释义、分子、分母、时间范围、过滤条件、维度、负责人。<br>
+                核心指标包括：<br>
+                <code>visit_rate</code>、<code>conversion_rate</code>、<code>spend_per_customer</code>、
+                <code>aov_among_converters</code>、ATE、CATE、Qini/AUUC、增量利润、SRM、SMD。
+              </td>
+              <td class="ai-cell">
+                <strong>NL2SQL + 指标字典 RAG</strong><br>
+                业务人员可以直接问“男装邮件的人均消费是多少”；AI 从指标字典检索口径，生成受控 SQL 答案。<br>
+                <strong>SQL 审核器检查</strong>：分母是否错、是否重复 aggregate、是否使用实验后字段圈人。
+              </td>
+            </tr>
+            <tr>
+              <td><span class="step-num">3</span><br>实验设计与审计</td>
+              <td>实验平台<br>数据分析</td>
+              <td>
+                验证已有 Hillstrom 实验，并为后续策略上线设计实验：<br>
+                分组假设、主指标、护栏指标、分流单元、最小样本、MDE、实验周期、多重比较策略。<br>
+                明确：三组为 <strong>男装邮件、女装邮件、无邮件</strong>，分流单元为客户。
+              </td>
+              <td class="ai-cell">
+                <strong>实验设计检查器</strong><br>
+                AI 根据实验方案检查漏洞：<br>
+                - 主指标与护栏缺失；<br>
+                - “访问未购买”等实验后字段被误用于事前圈人；<br>
+                - 三组比较未做多重检验校正；<br>
+                - 转化率很低却计划切太细分群；<br>
+                - 只报转化率不报金额和成本。
+              </td>
+            </tr>
+            <tr>
+              <td><span class="step-num">4</span><br>上线监控</td>
+              <td>实验平台<br>数据监控</td>
+              <td>
+                第一天检查 SRM 和样本比例；监控实验前特征平衡、缺失 outcomes、异常记录；<br>
+                检查 visit、conversion、spend 的组间趋势；<br>
+                后续策略实验还要实时监控发送成本、投诉/退订、模板疲劳和发送失败。
+              </td>
+              <td class="ai-cell">
+                <strong>异常归因与初筛</strong><br>
+                当 SRM 异常、某一组特征偏差过大或结果分布异常时，AI 自动拉取维度做初筛：<br>
+                “是否由渠道分布不均、新客占比偏差、历史消费档位偏移导致？”<br>
+                <strong>所有统计和 p-value 来自平台 API。</strong>
+              </td>
+            </tr>
+            <tr>
+              <td><span class="step-num">5</span><br>分析</td>
+              <td>数据分析师<br>增长策略</td>
+              <td>
+                标准顺序：<br>
+                <strong>平衡性 → ATE → 分层 CATE → Uplift 模型 → 最优三臂策略 → 预算/毛利敏感性 → 决策建议。</strong><br>
+                对比个性化策略与全量发男装、全量发女装、不发邮件；评估 Qini/AUUC、增量利润和不确定性。
+              </td>
+              <td class="ai-cell">
+                <strong>AI 写报告初稿、解释置信区间</strong><br>
+                AI 调用 ATE/CATE/Qini/ROI 工具获取结果，解释“显著提升是否具有业务价值”。<br>
+                每个数字必须来自工具返回；AI 不得自行计算或猜测结果。
+              </td>
+            </tr>
+            <tr>
+              <td><span class="step-num">6</span><br>复盘沉淀</td>
+              <td>项目 owner<br>增长/策略团队</td>
+              <td>
+                结论入库：有效、无效、负向效果和“不值得打扰”的客群全部存档；<br>
+                记录适用人群、动作、结果、置信区间、成本假设、限制和后续实验；<br>
+                形成长期可复用的实验资产与策略规则。
+              </td>
+              <td class="ai-cell">
+                <strong>历史实验检索与相似案例推荐</strong><br>
+                AI 从历史实验知识库检索相似客群和动作：“高历史消费 + 低响应人群是否曾因高成本邮件被降频？”<br>
+                结论必须引用历史实验记录和指标，不允许编造经验。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="agent">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">02 · Agent Architecture</div>
+          <h2>AI 系统分层：AI 负责理解与编排，代码负责计算</h2>
+        </div>
+      </div>
+      <div class="agent-stack">
+        <div class="agent-box">
+          <h3>1. 业务入口</h3>
+          <p>自然语言问题、筛选参数、策略约束、实验审批和报告请求。</p>
+          <ul>
+            <li>“男装邮件对高历史消费客群是否值得？”</li>
+            <li>“预算 10 万元，应该发给谁？”</li>
+            <li>“哪类人访问后不买？”</li>
+          </ul>
+        </div>
+        <div class="agent-box ai">
+          <h3>2. AI 编排层</h3>
+          <ul>
+            <li>意图识别与问题分类</li>
+            <li>选择指标/SQL/建模/ROI 工具</li>
+            <li>组织证据与调用顺序</li>
+            <li>生成解释、报告和实验草案</li>
+            <li>低置信度时请求人工确认或拒答</li>
+          </ul>
+        </div>
+        <div class="agent-box code">
+          <h3>3. 确定性工具层</h3>
+          <ul>
+            <li>SQL 指标查询与统计检验</li>
+            <li>SRM、SMD、ATE、CATE</li>
+            <li>Uplift 模型与 Qini/AUUC</li>
+            <li>预算分配、毛利与敏感性</li>
+            <li>数字一致性、引用与审计</li>
+          </ul>
+        </div>
+        <div class="agent-box">
+          <h3>4. 数据与知识层</h3>
+          <ul>
+            <li>Hillstrom 实验底表</li>
+            <li>指标字典/语义层</li>
+            <li>实验记录和复盘库</li>
+            <li>策略规则与假设参数</li>
+            <li>版本、日志和人工审批</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout purple" style="margin-top:14px;">
+        <strong>核心边界：</strong>AI 不负责计算样本量、ATE、CATE、置信区间、Qini/AUUC、spend 或 ROI；这些都由代码工具产生。AI 负责提出假设、调用工具、解释结果和生成草案，且每个结论可追溯到工具调用与 SQL。
+      </div>
+    </section>
+
+    <section id="tools">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">03 · Tool Contract</div>
+          <h2>Agent 可调用的受控工具</h2>
+        </div>
+        <p class="section-note">先定义工具契约和输出格式，再让 LLM 调用；不要把原始数据库权限直接交给聊天框。</p>
+      </div>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr>
+              <th>工具</th>
+              <th>输入</th>
+              <th>返回</th>
+              <th>用途</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>get_experiment_profile()</code></td><td>分组、时间、筛选条件</td><td>样本量、SRM、平衡性</td><td>实验有效性检查</td></tr>
+            <tr><td><code>calc_funnel_metrics()</code></td><td>分组、客群条件</td><td>visit/ conversion/ spend 指标</td><td>漏斗与经营结果</td></tr>
+            <tr><td><code>calc_ate()</code></td><td>treatment、对照、outcome</td><td>提升值、CI、p-value</td><td>真实 A/B 效果</td></tr>
+            <tr><td><code>calc_cate()</code></td><td>事前特征、treatment</td><td>CATE、置信区间、分层</td><td>异质性效果</td></tr>
+            <tr><td><code>evaluate_uplift()</code></td><td>模型预测、真实标签</td><td>Qini、AUUC、分层 lift</td><td>Uplift 模型评估</td></tr>
+            <tr><td><code>simulate_policy()</code></td><td>目标池、预算、成本、毛利</td><td>策略、增量利润、敏感性</td><td>预算约束决策</td></tr>
+            <tr><td><code>calc_sample_size()</code></td><td>基线率、MDE、α、功效</td><td>每组样本、周期</td><td>后续验证设计</td></tr>
+            <tr><td><code>audit_sql()</code></td><td>SQL 文本、指标口径</td><td>重复、分母、泄漏、时间窗问题</td><td>防止 AI 生成错口径</td></tr>
+            <tr><td><code>search_metric_dictionary()</code></td><td>自然语言问题</td><td>指标定义、负责人、版本</td><td>指标口径 RAG</td></tr>
+            <tr><td><code>get_past_experiments()</code></td><td>客群/策略/结果</td><td>相似历史实验与结论</td><td>复盘和策略复用</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="scenarios">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">04 · AI Workflow Examples</div>
+          <h2>四个真实 AI 调用场景</h2>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="scenario">
+          <h3>场景一：自然语言问数</h3>
+          <div class="q">“高历史消费、Web 渠道的新客，收男装邮件后转化率提升多少？”</div>
+          <ol>
+            <li>识别指标：conversion_rate、分组差异、filter。</li>
+            <li>检索指标字典，确认转化率分母为组内客户数。</li>
+            <li>调用 <code>calc_funnel_metrics()</code> 和 <code>calc_ate()</code>。</li>
+            <li>返回提升值、CI、p-value 和样本量。</li>
+            <li>报告所有数字和口径来源。</li>
+          </ol>
+        </div>
+        <div class="scenario">
+          <h3>场景二：AI 检查实验设计漏洞</h3>
+          <div class="q">“用 visit=0 作为活动前目标池，然后对这些人发第二封邮件。”</div>
+          <ol>
+            <li>识别 <code>visit</code> 是实验后结果。</li>
+            <li>规则检查器标记“结果泄漏 / 后处理选择”。</li>
+            <li>建议改用事前特征或训练 CATE。</li>
+            <li>给出修正后的策略定义。</li>
+            <li>保留错误示例作为评测案例。</li>
+          </ol>
+        </div>
+        <div class="scenario">
+          <h3>场景三：Uplift 策略解释</h3>
+          <div class="q">“哪些客户对女装邮件的增量购买最高？”</div>
+          <ol>
+            <li>调用 <code>calc_cate()</code> 和 <code>evaluate_uplift()</code>。</li>
+            <li>读取分位人群、Qini/AUUC、置信区间。</li>
+            <li>结合发送成本与假设毛利计算净价值。</li>
+            <li>输出人群规则和潜在风险，不自行造数。</li>
+          </ol>
+        </div>
+        <div class="scenario">
+          <h3>场景四：预算与复盘报告</h3>
+          <div class="q">“如果只允许发 1 万封，应该怎么分配邮件类型？”</div>
+          <ol>
+            <li>调用 <code>simulate_policy()</code>，输入预算与产能。</li>
+            <li>比较个性化策略与统一模板策略。</li>
+            <li>输出发送量、增量转化和增量利润范围。</li>
+            <li>AI 写成管理层简报并引用计算依据。</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="guardrails">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">05 · Guardrails & Acceptance</div>
+          <h2>AI 工作流的边界与验收</h2>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="gate-list">
+            <div class="gate"><strong>数据边界：</strong>AI 只能使用公开 Hillstrom 数据和明确标注的假设参数，不能编造客户 ID、成本或营销规则。</div>
+            <div class="gate"><strong>泄漏边界：</strong>AI 不得使用 <code>visit</code>、<code>conversion</code>、<code>spend</code> 作为事前圈人特征。</div>
+            <div class="gate"><strong>数字边界：</strong>所有比例、金额、CI、p-value、Qini/AUUC、ROI 必须来自 Python/SQL 工具。</div>
+            <div class="gate"><strong>决策边界：</strong>AI 不能自动发送邮件、自动扣预算或自动修改真实客户策略。</div>
+            <div class="gate"><strong>解释边界：</strong>没有统计证据或指标来源时拒答；推断必须标为推断。</div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3 style="margin:0 0 10px;">评测指标</h3>
+          <table>
+            <tbody>
+              <tr><td><strong>指标问答</strong></td><td>SQL/结果与标准答案一致率</td></tr>
+              <tr><td><strong>SQL 审核</strong></td><td>泄漏、分母、重复和过滤问题召回率</td></tr>
+              <tr><td><strong>实验解释</strong></td><td>数字一致性、CI 解释正确性、结论边界</td></tr>
+              <tr><td><strong>Uplift 解释</strong></td><td>Qini/AUUC 与结果引用准确率</td></tr>
+              <tr><td><strong>安全拒答</strong></td><td>无依据问题拒答率、越权操作拦截率</td></tr>
+              <tr><td><strong>可追溯性</strong></td><td>每次回答都能指出工具、参数和数据来源</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="artifacts">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">06 · Final Artifacts</div>
+          <h2>最终交付物</h2>
+        </div>
+      </div>
+      <div class="grid-4">
+        <div class="card">
+          <h3>实验有效性报告</h3>
+          <p>SRM、特征平衡、三组样本量、实验范围和边界说明。</p>
+        </div>
+        <div class="card">
+          <h3>漏斗与 A/B 看板</h3>
+          <p>visit、conversion、spend，以及三组差异、CI 和分层。</p>
+        </div>
+        <div class="card">
+          <h3>Uplift 策略台</h3>
+          <p>CATE、Qini/AUUC、三类策略对比和事前目标规则。</p>
+        </div>
+        <div class="card">
+          <h3>预算与复盘系统</h3>
+          <p>预算约束模拟、敏感性、AI 报告、历史实验检索和审计记录。</p>
+        </div>
+      </div>
+      <div class="callout good" style="margin-top:14px;">
+        <strong>项目最强的一句话：</strong>不是“我用 Hillstrom 做了一个 A/B 分析”，而是“我搭建了一条从指标注册、实验审计、ATE/CATE、预算优化到 AI 复盘沉淀的可追溯增长决策工作流”。
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    CampaignLift · AI 驱动的 Hillstrom 邮件实验工作流 · 单文件 HTML · 无外部运行依赖
+  </footer>
+</body>
+</html>
